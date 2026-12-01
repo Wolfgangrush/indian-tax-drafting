@@ -119,7 +119,7 @@ Running the full 6-agent pipeline burns approximately 600K tokens per draft, whi
 
 ### Notes on this release
 
-This is a **v0.1.0-alpha scaffold release**. The structural skeletons, agent pipeline, base skills, and 10 case-type skill frames are in place. Deep per-skill encoding (full Grounds-of-Appeal exemplars for each case type, full *Malabar Industrial* / *Ashish Agarwal* / *Reliance Petroproducts* line of Supreme Court precedent encoded in the Verifier, and bench-specific Practice Directions for ITAT Mumbai / Delhi / Chennai / Kolkata / Bangalore / Ahmedabad / Hyderabad / Pune / [bench city] and the High Court Tax Benches) will land in v0.1.0 and onward.
+This is a **v0.1.0-alpha scaffold release**. The structural skeletons, agent pipeline, base skills, and 10 case-type skill frames are in place. Deep per-skill encoding (full Grounds-of-Appeal exemplars for each case type, full *Malabar Industrial* / *Ashish Agarwal* / *Reliance Petroproducts* line of Supreme Court precedent encoded in the Verifier, and bench-specific Practice Directions for ITAT Mumbai / Delhi / Chennai / Kolkata / Bangalore / Ahmedabad / Hyderabad / Pune / Chandigarh and the High Court Tax Benches) will land in v0.1.0 and onward.
 
 ### Released under
 

@@ -1,7 +1,7 @@
 ---
 name: section-148a-reopening-objection-draft
-description: Draft an objection to a Section 148A(b) show-cause notice issued under the Finance-Act-2021-overhauled reassessment regime. For an assessee in receipt of a show-cause notice from the Assessing Officer asking why a notice under Section 148 should not be issued. Encodes the Section 147 income-escaping-assessment framework, the Section 148 issue-of-notice procedure, the Section 148A four-stage procedure (148A(a) enquiry / 148A(b) show-cause / 148A(c) reply / 148A(d) order), the Section 149 time-limit framework (3 years / 6 years schemes), the Section 151 sanction-by-specified-authority framework, the Union of India v. Ashish Agarwal (4 May 2022) transitional discipline, and the post-Ashish-Agarwal High Court line. Auto-fires on "draft Section 148A objection", "draft reopening objection", "draft Section 148A(b) reply", and similar trigger phrases.
-allowed-tools: Read, Write, Edit, Bash, Glob
+description: Draft an objection to a Section 148A show-cause notice issued under the Finance Act 2021 or Finance (No. 2) Act 2024 reassessment regime. For an assessee in receipt of a show-cause notice from the Assessing Officer asking why a notice under Section 148 should not be issued. Encodes the Section 147 income-escaping-assessment framework, the Section 148 issue-of-notice procedure, the Section 148A procedure (Finance Act 2021 148A(a)-(d) for notices up to 31-08-2024; Finance (No. 2) Act 2024 substituted 148A(1)-(3) w.e.f. 01-09-2024), the Section 149 time-limit framework (3 years / 10 years under Finance Act 2021; 3 years / 5 years for s. 148A and 3 years 3 months / 5 years 3 months for s. 148 under Finance (No. 2) Act 2024), the Section 151 sanction-by-specified-authority framework across both regimes, the Union of India v. Ashish Agarwal (4 May 2022) transitional discipline, and the post-Ashish-Agarwal High Court line. Auto-fires on "draft Section 148A objection", "draft reopening objection", "draft Section 148A(b) reply", and similar trigger phrases.
+allowed-tools: Read, Write, Edit, Bash, Glob, Agent
 ---
 
 # Section 148A(b) Show-Cause Objection Draft Skill
@@ -15,7 +15,7 @@ Common rules: `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md`
 case_type_line: OBJECTION TO SHOW-CAUSE NOTICE UNDER SECTION 148A(b) OF THE INCOME-TAX ACT 1961
 case_short_code: SECTION_148A_OBJECTION
 form_number: n/a (open-form reply)
-rule_reference: Section 148A of the Income-tax Act 1961 (inserted by the Finance Act 2021, operative 01-04-2021)
+rule_reference: Section 148A of the Income-tax Act 1961 (inserted by the Finance Act 2021, operative 01-04-2021; substituted by the Finance (No. 2) Act 2024, w.e.f. 01-09-2024)
 case_number_prefix: per the DIN of the show-cause notice
 pleading_type: Objection / Reply
 typical_forum: Assessing Officer / National Faceless Assessment Centre, Delhi (per the show-cause notice originating authority)
@@ -24,9 +24,9 @@ statutory_opening: "This reply is filed by the Assessee under Section 148A(c) of
 ground_clauses:
   - "No information that meets the Explanation 1 to Section 148 standard — the Department has not placed before the Assessee any 'information which suggests that income chargeable to tax has escaped assessment' within the meaning of Explanation 1 to Section 148. The material relied upon in the show-cause notice consists of [analyse the material] which does not constitute 'information' within the statutory definition."
   - "Change of opinion — the reopening proceeds on a mere change of opinion on facts already disclosed by the Assessee in the return / assessment proceedings. Per the Supreme Court in CIT v. Kelvinator of India Ltd. (2010) 320 ITR 561 (decided under the un-amended Section 147 but the doctrine survives in post-amendment jurisprudence per the High Court line), reassessment cannot be a substitute for review."
-  - "Barred by limitation under Section 149 — the AY in question falls beyond the three-year window under Section 149(1)(a) AND does not satisfy the six-year window under Section 149(1)(b) (which requires the escaped income chargeable to tax to be represented in the form of an asset / expenditure / entry in books amounting to ₹50 lakh or more). The Department has not established that the income alleged to have escaped exceeds the ₹50 lakh threshold or is represented in the prescribed form."
-  - "Sanction defect under Section 151 — the sanction to issue the show-cause notice has not been obtained from the specified authority of appropriate rank (Principal Chief Commissioner / Principal Director General / Chief Commissioner / Director General — for cases where more than three years have elapsed from the end of the relevant AY). Absence of valid sanction renders the notice non-est."
-  - "Ashish Agarwal transitional defect (where applicable) — where the show-cause notice originated as a pre-01-04-2021 Section 148 notice retrospectively converted to a Section 148A(b) notice per the Supreme Court's direction in Union of India v. Ashish Agarwal (4 May 2022), the Department has not complied with the directions of the Supreme Court — [specify defect: non-supply of material relied upon / non-grant of personal hearing / order under Section 148A(d) passed without considering the Assessee's reply / etc.]."
+  - "Barred by limitation under Section 149 — (i) for notices governed by Finance Act 2021 (01-04-2021 to 31-08-2024): the AY falls beyond the three-year window under Section 149(1)(a) AND does not satisfy the ten-year window under Section 149(1)(b) (which requires the escaped income chargeable to tax represented in the form of an asset / expenditure / entry in books to amount to ₹50 lakh or more); (ii) for notices issued on or after 01-09-2024 under Finance (No. 2) Act 2024: the AY falls beyond the three-year limit for Section 148A / three-year-and-three-month limit for Section 148 AND does not satisfy the five-year (Section 148A) / five-year-and-three-month (Section 148) threshold where escaped income is ₹50 lakh or more. The Department has not established that the income alleged to have escaped meets the statutory threshold and limitation window."
+  - "Sanction defect under Section 151 — the sanction to issue the notice / order has not been obtained from the specified authority of appropriate rank: (i) for notices governed by Finance Act 2021 (up to 31-08-2024), Principal Commissioner / Principal Director / Commissioner / Director where ≤ 3 years from end of AY, and Principal Chief Commissioner / Principal Director General / Chief Commissioner / Director General where > 3 years; (ii) for notices issued on or after 01-09-2024 under Finance (No. 2) Act 2024, Additional Commissioner / Additional Director / Joint Commissioner / Joint Director. Absence of valid sanction renders the notice non-est."
+  - "Ashish Agarwal transitional defect (where applicable) — where the show-cause notice originated as a notice issued between 01-04-2021 and 30-06-2021 under the unamended (pre-01-04-2021) Section 148 and retrospectively converted to a Section 148A(b) notice per the Supreme Court's direction in Union of India v. Ashish Agarwal (4 May 2022), the Department has not complied with the directions of the Supreme Court — [specify defect: non-supply of material relied upon / non-grant of personal hearing / order under Section 148A(d) passed without considering the Assessee's reply / etc.]."
   - "Reasons-recorded defect — the reasons recorded for forming the belief that income has escaped assessment are vague / mechanical / non-application-of-mind / based on borrowed satisfaction from a search or survey on a third party without independent application of mind."
   - "Material relied upon not supplied — the Department has not supplied to the Assessee the material relied upon to form the belief, in breach of the Supreme Court direction in Ashish Agarwal and the natural-justice requirement under Section 148A(b) read with the proviso."
   - "Disclosure complete in original assessment — the Assessee had made full and true disclosure of all material facts in the original return / assessment proceedings; reopening on the basis of facts already on the AO's record is impermissible per the first proviso to the un-amended Section 147 (the doctrine survives in the post-Finance-Act-2021 regime per the High Court line)."
@@ -61,13 +61,13 @@ limitation: "Per the show-cause notice — typically two weeks from the date of 
 | (c) | Section 148A(c) | Assessee files reply within prescribed window |
 | (d) | Section 148A(d) | AO passes order on whether it is a fit case for issuance of notice under Section 148 |
 
-If the Section 148A(d) order holds it is a fit case, the AO then issues the notice under Section 148. The Section 148A(d) order is itself appealable in writ jurisdiction; appeal under Section 246A lies only after the assessment / reassessment order is passed.
+If the Section 148A(d) / Section 148A(3) order holds it is a fit case, the AO then issues the notice under Section 148. Note that **Finance (No. 2) Act 2024** (w.e.f. 01-09-2024) substituted Section 148A to streamline the procedure into Section 148A(1) (show-cause notice with information), Section 148A(2) (assessee reply), and Section 148A(3) (order with prior approval of specified authority), removing the separate Section 148A(a) pre-notice inquiry stage (search cases under Section 132/132A excepted under Section 148A(4)). The Drafter selects the regime matching the notice date in `case-config.md`. The Section 148A order is itself amenable to writ jurisdiction; appeal under Section 246A lies only after the assessment / reassessment order is passed.
 
 ## Ashish Agarwal transitional discipline
 
 *Union of India v. Ashish Agarwal* (Supreme Court, 4 May 2022 — Civil Appeal No. 3005 of 2022) — directions:
 
-- All pre-01-04-2021 Section 148 notices issued under the un-amended Section 148 between 01-04-2021 and 30-06-2021 deemed to be Section 148A(b) show-cause notices
+- All Section 148 notices issued between 01-04-2021 and 30-06-2021 under the unamended (pre-01-04-2021) Section 148 were deemed to be Section 148A(b) show-cause notices
 - AO required to supply the material relied upon to the Assessee within 30 days
 - Assessee required to file reply within 2 weeks of receipt of material
 - AO required to pass Section 148A(d) order in accordance with the post-amendment regime
@@ -76,15 +76,38 @@ If the Section 148A(d) order holds it is a fit case, the AO then issues the noti
 
 Post-*Ashish Agarwal* High Court line (Allahabad / Delhi / Bombay / Calcutta / Gujarat / Madras) — the contours of the transitional regime, the *Ashish Agarwal* + *Rajeev Bansal* (Supreme Court, 03-10-2024) framework on TOLA 2020 limitation overlap.
 
-## Section 149 — limitation map
+## Section 149 — limitation map (parameterised by notice date)
 
-- **3 years (general)** — Section 149(1)(a) — from end of the relevant AY
-- **6 years** — Section 149(1)(b) — from end of the relevant AY, ONLY where the income chargeable to tax which has escaped assessment AND is represented in the form of an asset / expenditure in respect of a transaction OR an entry in the books of account amounts to or is likely to amount to ₹50 lakh or more
-- **No notice beyond the above** unless under Section 149(1)(c) for cases of overseas-asset-related income escape
+### Finance Act 2021 regime (notices issued 01-04-2021 to 31-08-2024)
 
-## Section 151 — sanction
+- **3 years (general)** — Section 149(1)(a) — from the end of the relevant AY
+- **10 years** — Section 149(1)(b) — from the end of the relevant AY, ONLY where the AO has books of account or other documents or evidence revealing that income chargeable to tax, represented in the form of an asset / expenditure in respect of a transaction / entry in the books of account, which has escaped assessment amounts to or is likely to amount to ₹50 lakh or more
 
-- **Up to 3 years from end of AY** — sanction by Principal Commissioner / Principal Director / Commissioner / Director
-- **Beyond 3 years from end of AY** — sanction by Principal Chief Commissioner / Principal Director General / Chief Commissioner / Director General
+### Finance (No. 2) Act 2024 regime (notices issued on or after 01-09-2024)
 
-Absence of valid sanction is a substantive ground; the Verifier flags absence.
+- **For Section 148A show-cause notice — Section 149(2):**
+  - **3 years** from the end of the relevant AY (general — Section 149(2)(a))
+  - **5 years** from the end of the relevant AY where the ₹50 lakh threshold condition in Section 149(1)(b) is satisfied (Section 149(2)(b))
+- **For Section 148 reassessment notice — Section 149(1):**
+  - **3 years and 3 months** from the end of the relevant AY (general — Section 149(1)(a))
+  - **5 years and 3 months** from the end of the relevant AY where books/documents/evidence show escaped income of ₹50 lakh or more (Section 149(1)(b))
+
+## Section 151 — specified authority for sanction (parameterised by notice date)
+
+### Finance Act 2021 regime (notices issued 01-04-2021 to 31-08-2024)
+
+- **Up to 3 years from end of AY** — Principal Commissioner / Principal Director / Commissioner / Director
+- **Beyond 3 years from end of AY** — Principal Chief Commissioner / Principal Director General / Chief Commissioner / Director General
+
+### Finance (No. 2) Act 2024 regime (notices issued on or after 01-09-2024)
+
+- **All cases (Sections 148 and 148A)** — Additional Commissioner / Additional Director / Joint Commissioner / Joint Director
+
+Absence of valid sanction from the regime-appropriate specified authority is a substantive ground; the Verifier flags absence.
+
+## Pipeline orchestration
+
+Invoke the 6-agent pipeline using the `Agent` tool (reading canonical specs from `${CLAUDE_PLUGIN_ROOT}/agents/<name>/<name>.md` and shared rules from `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md`):
+
+1. **Required (default exit):** Stage 1 `reader` → Stage 2 `format` (passing this case-type skill) → Stage 3 `drafter` → `<case-folder>/draft-v1.md` + `draft-v1.docx`. If exiting after Stage 3, check `draft-v1.docx` for any unresolved `[Placeholder]` labels or `[CITATION NEEDED]` markers before filing.
+2. **Optional QC (when requested or high-stakes):** Stage 4 `verifier` → Stage 5 `refiner` → Stage 6 `overseer` → `opposing-notes.{md,docx}` + `final-draft.{md,docx}`.

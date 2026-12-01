@@ -1,6 +1,6 @@
 ---
 name: _tax_drafting_base
-description: Universal Indian direct-tax pleading skeleton. Shared base for all 10 case-type drafting skills. Holds the standard structure (Form identifier + Rule reference -> Descriptive title -> Particulars block -> Statement of Facts where applicable -> Grounds of Appeal -> Relief Claimed -> Verification -> Signature block -> Procedural endnotes -> Enclosures -> Accompanying applications), the Income-tax Act 1961 + Income-tax Rules 1962 + ITAT Rules 1963 + Faceless Schemes statutory authority stack, the Form-correspondence rules (Form 35 / Rule 45, Form 36 / Rule 47, Form 10A / Rule 17A, Form 35A / Rule 44CA), the assessment-year vs financial-year discipline, the limitation discipline, and the Finance Act 2021 reassessment overhaul (Section 148A) cross-reference. NOT invoked directly — extended by every case-type skill in this plugin.
+description: Universal Indian direct-tax pleading skeleton. Shared base for all 10 case-type drafting skills. Holds the standard structure (Form identifier + Rule reference -> Descriptive title -> Particulars block -> Statement of Facts where applicable -> Grounds of Appeal -> Relief Claimed -> Verification -> Signature block -> Procedural endnotes -> Enclosures -> Accompanying applications), the Income-tax Act 1961 + Income-tax Rules 1962 + Income-tax (Dispute Resolution Panel) Rules 2009 + ITAT Rules 1963 + Faceless Schemes statutory authority stack, the Form-correspondence rules (Form 35 / Rule 45, Form 36 / Rule 47, Form 10A & 10AB / Rule 17A, Form 35A / Rule 4 of the DRP Rules 2009), the assessment-year vs financial-year discipline, the limitation discipline, and the Finance Act 2021 / Finance (No. 2) Act 2024 reassessment overhaul (Section 148A) cross-reference. NOT invoked directly — extended by every case-type skill in this plugin.
 allowed-tools: Read
 ---
 
@@ -13,14 +13,14 @@ This base skill defines the **structural shape** of any direct-tax appellate ple
 ```
 1. FORM IDENTIFIER + RULE REFERENCE (where the pleading is on a statutorily-prescribed Form)
    FORM NO. {{form_number}}
-   [See rule {{rule_number}}]
+   [See {{rule_reference}}]
 
    (Where the pleading is an open-form reply — Section 148A objection / Section 263
    reply / Section 271-270A reply / Section 201 reply — the head is the descriptive
    title with the section reference.)
 
 2. DESCRIPTIVE TITLE
-   {{case_type.descriptive_title}}
+   {{case_type_line}}
 
 3. PARTICULARS BLOCK (statutorily prescribed for each Form)
    For Form 35:
@@ -47,15 +47,17 @@ This base skill defines the **structural shape** of any direct-tax appellate ple
    For Form 36 (ITAT):
      Similar particulars adapted to ITAT — order of CIT(A) reference + date + DIN;
      details of the Income-tax Authority passing the orders appealed against;
-     Section under which appeal is preferred (Section 253(1)(a) / (b) / (c) /
+     Section under which appeal is preferred (Section 253(1)(a) / (b) / (c) / (d) /
      Section 253(2)).
 
-   For Form 10A (Section 12A registration):
+   For Form 10A / Form 10AB (Section 12A registration):
      Particulars of the applicant trust / institution — Name, Date of creation,
      Address, PAN, Authorised signatory, Status (trust / society / Section 8
-     company), Section under which application is made (provisional under
-     Section 12AB(1)(c) / regular under 12AB(1)(a)(i) / re-registration under
-     12AB(1)(b)).
+     company), Section under which application is made (Form 10A: existing trust
+     re-registration under Section 12A(1)(ac)(i) -> Section 12AB(1)(a), or
+     provisional registration under Section 12A(1)(ac)(vi) -> Section 12AB(1)(c);
+     Form 10AB: renewal under Section 12A(1)(ac)(ii) or conversion of provisional
+     to regular registration under Section 12A(1)(ac)(iii) -> Section 12AB(1)(b)).
 
    For Form 35A (DRP):
      Particulars adapted to DRP — Name, PAN, AY, AO designation, TPO designation,
@@ -83,10 +85,10 @@ This base skill defines the **structural shape** of any direct-tax appellate ple
      4.9 Cause of action — the present appeal is preferred against the order
          under appeal on the grounds set out hereinafter.
 
-5. GROUNDS OF APPEAL (numbered consecutively)
-   Ground 1. {{case_type.ground_1}}
-   Ground 2. {{case_type.ground_2}}
-   Ground 3. {{case_type.ground_3}}
+5. GROUNDS OF APPEAL (numbered consecutively from the case-type skill's {{ground_clauses}}; not applicable for Form 10A/10AB applications — see ground_clauses_n_a)
+   Ground 1. ...
+   Ground 2. ...
+   Ground 3. ...
    ...
    (Each ground identifies the legal proposition, anchors to the statutory
    provision allegedly mis-applied or breached, anchors to the document
@@ -100,7 +102,7 @@ This base skill defines the **structural shape** of any direct-tax appellate ple
      the above grounds of appeal at any stage of the proceedings."
 
 6. RELIEF CLAIMED / PRAYER
-   {{case_type.relief_clauses}}
+   {{relief_clauses}}
 
    For these and such further and other reliefs as this Hon'ble [authority] may
    deem fit and proper.
@@ -170,7 +172,8 @@ This base skill defines the **structural shape** of any direct-tax appellate ple
 ## Statute and Scheme references the plugin handles
 
 - Income-tax Act 1961 (operative statute — most recently amended by the Finance Act of the relevant year)
-- Income-tax Rules 1962 (esp Rule 45 / Rule 47 / Rule 17A / Rule 44CA / Rule 46A / Rule 11AA)
+- Income-tax Rules 1962 (esp Rule 45 / Rule 47 / Rule 17A / Rule 46A / Rule 11AA)
+- Income-tax (Dispute Resolution Panel) Rules, 2009 (Rule 4 — Form 35A)
 - Income-tax (Appellate Tribunal) Rules 1963 (esp Rule 5A on additional grounds; Rule 29 on additional evidence)
 - Finance Act 2021 — Section 148A reassessment overhaul (operative 01-04-2021)
 - Finance Act 2020 — Section 12AB charitable-trust registration overhaul + Section 270A interim refinements
@@ -193,9 +196,9 @@ This base skill defines the **structural shape** of any direct-tax appellate ple
 | FORM NO. 35 | Rule 45 of the Income-tax Rules 1962 | CIT(A) appeal |
 | FORM NO. 36 | Rule 47(1) of the Income-tax Rules 1962 | ITAT appeal |
 | FORM NO. 36A | Rule 47(2) of the Income-tax Rules 1962 | ITAT cross-objection |
-| FORM NO. 10A | Rule 17A of the Income-tax Rules 1962 | Section 12A / 12AB registration |
+| FORM NO. 10A / 10AB | Rule 17A of the Income-tax Rules 1962 | Section 12A / 12AB registration (10A: re-registration / provisional; 10AB: conversion / renewal) |
 | FORM NO. 10G | Rule 11AA | Section 80G renewal |
-| FORM NO. 35A | Rule 44CA of the Income-tax Rules 1962 | DRP objection |
+| FORM NO. 35A | Rule 4 of the Income-tax (Dispute Resolution Panel) Rules, 2009 | DRP objection |
 | FORM NO. 13 | Rule 28 | Section 197 lower-deduction TDS certificate |
 
 ## Assessment Year (AY) vs Financial Year (FY) convention
@@ -227,19 +230,18 @@ Post-Finance-Act-2021 (operative 01-04-2021), the reassessment regime under Sect
 - **Section 148A(c)** — assessee files reply within prescribed window (typically two weeks, extendable)
 - **Section 148A(d)** — AO passes order on whether or not it is a fit case for issuance of notice under Section 148
 
-*Union of India v. Ashish Agarwal* (Supreme Court, 4 May 2022) — pre-01-04-2021 Section 148 notices issued under the unamended Section 148 were retrospectively converted to Section 148A(b) show-cause notices, with directions on the supply of material relied upon, opportunity of hearing, and procedure to be followed thereafter.
+*Union of India v. Ashish Agarwal* (Supreme Court, 4 May 2022) — Section 148 notices issued between 01-04-2021 and 30-06-2021 under the unamended (pre-01-04-2021) Section 148 were retrospectively converted to Section 148A(b) show-cause notices, with directions on the supply of material relied upon, opportunity of hearing, and procedure to be followed thereafter.
 
-The Drafter pleads the post-Finance-Act-2021 regime by default; the Verifier flags any Section 147 / 148 reference WITHOUT the Section 148A flag as legacy-pre-Finance-Act-2021.
+The Drafter pleads the post-Finance-Act-2021 (or Finance (No. 2) Act 2024, for notices issued on or after 01-09-2024) regime by default; the Verifier flags any Section 147 / 148 reference WITHOUT the Section 148A flag as legacy-pre-Finance-Act-2021.
 
 ## Charitable-trust registration regime — Section 12AB discipline (Finance Act 2020)
 
-Post-Finance-Act-2020 (operative 01-04-2021), the charitable-trust registration regime under Section 12AA was replaced by Section 12AB. Every existing Section 12A / 12AA registered trust required to re-apply under Form 10A within the prescribed window (extended multiple times by CBDT).
+Post-Finance-Act-2020 (operative 01-04-2021), the charitable-trust registration regime under Section 12AA was replaced by Section 12AB. Under Rule 17A of the Income-tax Rules 1962:
 
-- **Section 12AB(1)(a)(i)** — regular registration on application by an existing registered trust
-- **Section 12AB(1)(b)** — re-registration on conversion of provisional registration
-- **Section 12AB(1)(c)** — provisional registration for a newly formed trust
+- **Form 10A** — **Section 12A(1)(ac)(i) → Section 12AB(1)(a)** (re-registration by an existing registered trust) and **Section 12A(1)(ac)(vi) → Section 12AB(1)(c)** (provisional registration for a newly formed trust)
+- **Form 10AB** — **Section 12A(1)(ac)(iii) → Section 12AB(1)(b)** (conversion of provisional registration to regular registration) and **Section 12A(1)(ac)(ii) → Section 12AB(1)(b)** (renewal of registration)
 
-The Drafter pleads the post-Finance-Act-2020 regime by default for any new Form 10A.
+The Drafter selects Form 10A or Form 10AB per the applicable clause of Section 12A(1)(ac).
 
 ## Penalty regime — Section 270A vs Section 271(1)(c) discipline
 

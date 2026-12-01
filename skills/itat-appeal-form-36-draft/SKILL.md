@@ -1,7 +1,7 @@
 ---
 name: itat-appeal-form-36-draft
 description: Draft an appeal before the Income-tax Appellate Tribunal on Form 36 under Rule 47(1) of the Income-tax Rules 1962 and the Income-tax (Appellate Tribunal) Rules 1963. For an assessee aggrieved by an order of the Commissioner of Income-tax (Appeals) under Section 250, or by certain orders of the Principal Commissioner / Commissioner under Section 263, or by DRP-direction-binding orders, OR for the Department aggrieved by a CIT(A) order in favour of the assessee. Encodes the Section 252 constitution of the Tribunal, the Section 253 appealable-orders catalogue, the Section 254 procedure-and-powers of the Tribunal, the Section 255 procedure-of-the-Tribunal framework, the ITAT Rules 1963 (esp Rule 5A on additional grounds and Rule 29 on additional evidence), the language-option flag (Hindi filing permitted at notified-State benches), and the filing-fee slab under Section 253(6). Auto-fires on "draft Form 36 ITAT appeal", "draft ITAT appeal", "draft tax tribunal appeal", "draft Section 253 appeal", and similar trigger phrases.
-allowed-tools: Read, Write, Edit, Bash, Glob
+allowed-tools: Read, Write, Edit, Bash, Glob, Agent
 ---
 
 # ITAT Form 36 Appeal Draft Skill
@@ -18,9 +18,9 @@ form_number: 36
 rule_reference: Rule 47(1) of the Income-tax Rules 1962
 case_number_prefix: I.T.A.
 pleading_type: Appeal
-typical_forum: Income-tax Appellate Tribunal — [Bench], [City] (e.g. ITAT Bench 'A', Mumbai / ITAT Bench, [bench city] / ITAT Delhi Bench 'D')
+typical_forum: Income-tax Appellate Tribunal — [Bench], [City] (e.g. ITAT Bench 'A', Mumbai / ITAT Bench 'A', Pune / ITAT Delhi Bench 'D')
 typical_parties: Appellant (assessee or Department) + Respondent (Department or assessee)
-statutory_opening: "This appeal is preferred by the Appellant under Section 253(1)(a) / (b) / (c) / Section 253(2) of the Income-tax Act 1961 read with Rule 47(1) of the Income-tax Rules 1962 against the order dated ____ passed by the Commissioner of Income-tax (Appeals) / Principal Commissioner of Income-tax / Commissioner of Income-tax under Section [250 / 263 / 271 / etc.] of the Income-tax Act 1961 for Assessment Year ____."
+statutory_opening: "This appeal is preferred by the Appellant under Section 253(1)(a) / (b) / (c) / (d) / Section 253(2) of the Income-tax Act 1961 read with Rule 47(1) of the Income-tax Rules 1962 against the order dated ____ passed by the Commissioner of Income-tax (Appeals) / Principal Commissioner of Income-tax / Commissioner of Income-tax / Assessing Officer (pursuant to DRP directions) under Section [250 / 263 / 143(3) r/w 144C / 271 / etc.] of the Income-tax Act 1961 for Assessment Year ____."
 ground_clauses:
   - "Erroneous appreciation of evidence — the learned Commissioner of Income-tax (Appeals) erred in confirming / partially confirming / setting aside (delete-as-applicable) the addition / disallowance / penalty of ₹___ made by the Assessing Officer under Section ____, without appreciating that ..."
   - "Misapplication of law — the learned CIT(A) misapplied [precedent / statutory provision] in coming to the conclusion that ..."
@@ -59,9 +59,10 @@ limitation: "Section 253(3) of the Income-tax Act 1961 — 60 days from the date
 
 ## Section 253 appealable-orders catalogue
 
-- Section 253(1)(a) — order of CIT(A) under Section 250
-- Section 253(1)(b) — order of an Income-tax Authority being a Principal Commissioner / Commissioner under Section 263 OR Section 271 in the rare residual cases
-- Section 253(1)(c) — order passed by the AO pursuant to a DRP direction under Section 144C(13)
+- Section 253(1)(a) — order of CIT(A) under Section 154, 250, 270A, 271, 271A, 271J, or 272A
+- Section 253(1)(b) — order of Assessing Officer under Section 158BC(c) (block assessment in legacy search cases)
+- Section 253(1)(c) — order of Principal Commissioner / Commissioner under Section 12AA, 12AB, 80G(5)(vi), 263, 270A, 271, or 272A (or under Section 154 amending a Section 263 order)
+- Section 253(1)(d) — order passed by the AO under Section 143(3) / 147 / 153A / 153C pursuant to a DRP direction under Section 144C
 - Section 253(2) — order of CIT(A) where the Department is aggrieved
 
 ## Hindi-language filing option
@@ -79,3 +80,10 @@ Under Rule 29 of the Income-tax (Appellate Tribunal) Rules 1963, additional evid
 ## Stay of demand at the Tribunal — Section 254(2A) framework
 
 Stay applications at the ITAT proceed under Section 254(2A) of the Income-tax Act 1961 — the Tribunal may grant stay subject to deposit of 20% of disputed demand or furnishing of security; the outer limit for disposal of the appeal is 365 days; failure to dispose within 365 days does not automatically vacate the stay (per the Supreme Court line in *DCIT v. Pepsi Foods Pvt. Ltd.* (2021) 433 ITR 295 — declaration that the un-amended Section 254(2A) third proviso is unconstitutional to the extent it provides for automatic vacation).
+
+## Pipeline orchestration
+
+Invoke the 6-agent pipeline using the `Agent` tool (reading canonical specs from `${CLAUDE_PLUGIN_ROOT}/agents/<name>/<name>.md` and shared rules from `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md`):
+
+1. **Required (default exit):** Stage 1 `reader` → Stage 2 `format` (passing this case-type skill) → Stage 3 `drafter` → `<case-folder>/draft-v1.md` + `draft-v1.docx`. If exiting after Stage 3, check `draft-v1.docx` for any unresolved `[Placeholder]` labels or `[CITATION NEEDED]` markers before filing.
+2. **Optional QC (when requested or high-stakes):** Stage 4 `verifier` → Stage 5 `refiner` → Stage 6 `overseer` → `opposing-notes.{md,docx}` + `final-draft.{md,docx}`.

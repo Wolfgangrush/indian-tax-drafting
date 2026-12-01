@@ -1,7 +1,7 @@
 ---
 name: section-264-revision-application-draft
 description: Draft a taxpayer-initiated application for revision before the Principal Commissioner / Commissioner of Income-tax under Section 264 of the Income-tax Act 1961. For an assessee aggrieved by an order of the Assessing Officer who elects the Section 264 revisional remedy in lieu of the Section 246A appellate remedy (e.g. where the appellate remedy is barred by limitation or where the issue is purely on a question of law and the assessee prefers the lighter revisional remedy). Encodes the Section 264 statutory framework, the Section 264(3) one-year limitation, the Section 264(4) bar on revision where the order is the subject of an appeal pending or disposed of, the Section 264 powers to revise in favour of the assessee, and the strategic comparison with Section 246A appeal. Auto-fires on "draft Section 264 revision", "draft Section 264 application", "draft revision application to CIT", and similar trigger phrases.
-allowed-tools: Read, Write, Edit, Bash, Glob
+allowed-tools: Read, Write, Edit, Bash, Glob, Agent
 ---
 
 # Section 264 Revision Application Draft Skill
@@ -48,13 +48,13 @@ accompanying_applications:
   - "Application for stay of demand under Section 220(6) pending disposal of the revision"
   - "Application for condonation of delay (where the revision application is filed beyond the one-year limitation under Section 264(3); the PCIT / CIT has discretion under the third proviso to Section 264(3) to admit beyond the period on sufficient cause)"
   - "Application for personal hearing — included in the prayer above"
-filing_fee: "Fixed fee under Section 264(7) — currently ₹500 (verify against current notification). The Drafter reflects the fee with the verify-against-current-notification flag."
-limitation: "Section 264(3) of the Income-tax Act 1961 — within 1 year from the date on which the order sought to be revised was communicated to the Applicant. The PCIT / CIT has discretion to admit the application beyond the 1-year period on sufficient cause."
+filing_fee: "Fixed fee under Section 264(5) — currently ₹500 (verify against current notification). The Drafter reflects the fee with the verify-against-current-notification flag."
+limitation: "Section 264(3) of the Income-tax Act 1961 — within 1 year from the date on which the order sought to be revised was communicated to the Applicant. The PCIT / CIT has discretion to admit the application beyond the 1-year period on sufficient cause. Under Section 264(6), an order on the application shall be passed within 1 year from the end of the financial year in which the application is made."
 ```
 
 ## Section 264 statutory framework
 
-Section 264 vests the PCIT / CIT with revisional jurisdiction at the **instance of the assessee**, in respect of any order passed by an authority subordinate to the PCIT / CIT (not being an order passed under Section 263). The PCIT / CIT may, on application by the assessee, call for the record and pass such order as the circumstances justify, **subject to the condition that no order shall be passed prejudicial to the assessee** (Section 264(6)).
+Section 264 vests the PCIT / CIT with revisional jurisdiction at the **instance of the assessee**, in respect of any order passed by an authority subordinate to the PCIT / CIT (not being an order passed under Section 263). The PCIT / CIT may, on application by the assessee, call for the record and pass such order as the circumstances justify, **subject to the condition that no order shall be passed prejudicial to the assessee** (Section 264(1)). Under Section 264(6), the order on the revision application shall be passed within one year from the end of the financial year in which the application is made.
 
 ## Section 264(4) bar — important
 
@@ -70,7 +70,7 @@ The Drafter's election under Section 264(4) is mandatory in every Section 264 ap
 |---|---|---|
 | Limitation | 30 days | 1 year |
 | Fee | Scaled per Section 249(1) | ₹500 fixed (verify) |
-| Power to enhance | Yes (CIT(A) may enhance) | No order prejudicial to assessee (Section 264(6)) |
+| Power to enhance | Yes (CIT(A) may enhance) | No order prejudicial to assessee (Section 264(1)) |
 | Power to remand | Yes | Limited |
 | Personal hearing | Yes | Discretionary |
 | Onward appeal | ITAT under Section 253(1)(a) | Writ jurisdiction (no statutory appeal) |
@@ -81,3 +81,10 @@ The Drafter notes the election rationale in the Statement of Facts.
 ## Onward route — writ on Section 264 order
 
 No statutory appeal lies from a Section 264 order. If the PCIT / CIT's order is adverse, the Applicant's remedy is a writ petition under Article 226 of the Constitution before the jurisdictional High Court (the sibling plugin `indian-hc-drafting` covers writ petitions).
+
+## Pipeline orchestration
+
+Invoke the 6-agent pipeline using the `Agent` tool (reading canonical specs from `${CLAUDE_PLUGIN_ROOT}/agents/<name>/<name>.md` and shared rules from `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md`):
+
+1. **Required (default exit):** Stage 1 `reader` → Stage 2 `format` (passing this case-type skill) → Stage 3 `drafter` → `<case-folder>/draft-v1.md` + `draft-v1.docx`. If exiting after Stage 3, check `draft-v1.docx` for any unresolved `[Placeholder]` labels or `[CITATION NEEDED]` markers before filing.
+2. **Optional QC (when requested or high-stakes):** Stage 4 `verifier` → Stage 5 `refiner` → Stage 6 `overseer` → `opposing-notes.{md,docx}` + `final-draft.{md,docx}`.

@@ -1,7 +1,7 @@
 ---
 name: high-court-appeal-section-260a-draft
 description: Draft an appeal to the High Court on a substantial question of law under Section 260A of the Income-tax Act 1961. For an assessee or the Department aggrieved by an order of the Income-tax Appellate Tribunal where a substantial question of law arises within the Sir Chunilal V. Mehta / Santosh Hazari / Hero Vinoth framework. Encodes the Section 260A statutory framework, the Section 260B two-judge-bench composition, the substantial-question-of-law gateway, the Section 261 Supreme Court onward route, the relevant State High Court Tax Bench Rules, and the limitation under Section 260A(2) read with Section 260A(2A) condonation. Auto-fires on "draft Section 260A appeal", "draft High Court tax appeal", "draft High Court appeal from ITAT", and similar trigger phrases.
-allowed-tools: Read, Write, Edit, Bash, Glob
+allowed-tools: Read, Write, Edit, Bash, Glob, Agent
 ---
 
 # High Court Appeal under Section 260A Draft Skill
@@ -18,7 +18,7 @@ form_number: n/a (Memorandum of Appeal per State High Court Tax Bench Rules)
 rule_reference: Section 260A of the Income-tax Act 1961 + the High Court Rules of the relevant State (Bombay High Court Tax Appeal Rules / Delhi High Court Rules / Gujarat High Court Rules / Karnataka High Court Rules / etc.)
 case_number_prefix: Income-tax Appeal No. / Tax Appeal No. (per State High Court convention)
 pleading_type: Memorandum of Appeal
-typical_forum: High Court — Tax Bench (e.g. High Court of Judicature at Bombay, [Your Bench] / High Court of Delhi / High Court of Gujarat / etc.)
+typical_forum: High Court — Tax Bench (e.g. High Court of Judicature at Bombay, Aurangabad Bench / High Court of Delhi / High Court of Gujarat / etc.)
 typical_parties: Appellant (assessee or Commissioner of Income-tax) + Respondent (Commissioner of Income-tax or assessee)
 statutory_opening: "This appeal is preferred under Section 260A of the Income-tax Act 1961 against the order dated ____ passed by the Income-tax Appellate Tribunal, [Bench], [City] in I.T.A. No. ____ of ____ for Assessment Year ____, on the substantial questions of law set out hereinafter."
 substantial_questions_of_law_framework: "Per Sir Chunilal V. Mehta v. Century Spinning & Manufacturing Co. (1962) read in Santosh Hazari v. Purushottam Tiwari (2001) 3 SCC 179 and Hero Vinoth v. Seshammal (2006) 5 SCC 545, a 'substantial question of law' is one (a) of general public importance, OR (b) directly and substantially affecting the rights of the parties, AND (c) not previously settled by the Supreme Court / Privy Council, AND (d) not free from difficulty / calling for fresh consideration. The questions must be FORMULATED at the threshold of the appeal — the gateway to the High Court's jurisdiction under Section 260A."
@@ -67,7 +67,7 @@ Section 261 of the Income-tax Act 1961 provides for appeal to the Supreme Court 
 ## State High Court Tax Bench Rules
 
 The Drafter pulls the State-specific High Court Tax Bench Rules from `case-config.md`. Variations across States:
-- **Bombay High Court** — Tax Appeals heard at Mumbai / [bench city] / Aurangabad / Panaji benches; paper-book format per the Bombay High Court (Original Side) Rules; substantial-questions-of-law admission framework per the *CIT v. Vijaya Bank* (2010) line.
+- **Bombay High Court** — Tax Appeals heard at the principal seat in Mumbai and at its benches (including Aurangabad and Panaji); paper-book format per the Bombay High Court (Original Side) Rules; substantial-questions-of-law admission framework per the *CIT v. Vijaya Bank* (2010) line.
 - **Delhi High Court** — Tax Appeals heard by the Tax Bench; Section 260A admission framework per the *CIT v. Sotheby's* (2017) line.
 - **Gujarat High Court** — Tax Appeals admission per the *CIT v. Gujarat Narmada Valley Fertilisers* (2014) line.
 - Other States follow analogous patterns.
@@ -79,3 +79,10 @@ The Drafter formats the Cause Title and the case-number convention per the State
 The Section 260A appeal is sustainable ONLY if a substantial question of law arises. The Drafter formulates the questions at the THRESHOLD of the appeal (immediately after the cause title) — the questions are the gateway to the High Court's jurisdiction. A question of fact / a question of perverse finding (which is a mixed question of law and fact within *Hero Vinoth*) is the only fact-anchored gateway.
 
 The Drafter does not draft "questions" that are really arguments — every question must satisfy the substantial-question-of-law test.
+
+## Pipeline orchestration
+
+Invoke the 6-agent pipeline using the `Agent` tool (reading canonical specs from `${CLAUDE_PLUGIN_ROOT}/agents/<name>/<name>.md` and shared rules from `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md`):
+
+1. **Required (default exit):** Stage 1 `reader` → Stage 2 `format` (passing this case-type skill) → Stage 3 `drafter` → `<case-folder>/draft-v1.md` + `draft-v1.docx`. If exiting after Stage 3, check `draft-v1.docx` for any unresolved `[Placeholder]` labels or `[CITATION NEEDED]` markers before filing.
+2. **Optional QC (when requested or high-stakes):** Stage 4 `verifier` → Stage 5 `refiner` → Stage 6 `overseer` → `opposing-notes.{md,docx}` + `final-draft.{md,docx}`.

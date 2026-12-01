@@ -25,12 +25,12 @@ Visit the live site: [wolfgangrush.github.io](https://wolfgangrush.github.io)
 >
 > This software generates assistive drafts and suggestions only. Every legal claim, citation, statute reference, procedural step, deadline calculation, and ground of relief must be independently verified by a qualified human practitioner before filing, advising a client, or relying on the output. The publisher accepts no liability for outputs used without verification.
 
-> 🛡️ **Privacy primitive — Reader agent invokes the gateway:** This drafting plugin's **Reader agent** (the first agent in the 6-agent pipeline) calls [pseudonymisation-gateway](https://github.com/Wolfgangrush/pseudonymisation-gateway) (MIT · wolfgang_rush) on the user's case folder BEFORE any cloud-LLM call. Real client names · government IDs · case numbers · phone numbers · currency amounts are replaced with placeholders (`[PERSON_1]` · `[AADHAAR_1]` · `[CASE_NO_1]` · etc.) in a session-scoped in-memory token map that never touches disk. Downstream agents (Format · Drafter · Verifier · Refiner) work entirely on the sanitized text. The **Overseer agent** (the final agent) calls `desanitize()` to restore real values in the final pleading before it reaches the file system. Cloud LLM vendors never see your client's real PII.
+> ⚠️ **Privacy notice — no automatic pseudonymisation:** Case documents you load into the pipeline (including `case-config.md` and `case-facts.md`) are sent to the AI model you use (Claude or Gemini), and the model sees real names, PAN/TAN/DIN numbers, and financial figures. The `[Placeholder]` labels in `case-facts.md` are a drafting aid, **not** a privacy control. If client confidentiality requires masking identifiers, remove or mask them before loading documents into the case folder; the separate [pseudonymisation-gateway](https://github.com/Wolfgangrush/pseudonymisation-gateway) repository can be used by hand beforehand as an optional manual step.
 
 
 ## 🚀 Install — wolfgang_rush marketplace
 
-This plugin is part of the [wolfgang_rush plugin family](https://github.com/Wolfgangrush/wolfgang-rush-marketplace) — 14 Indian-court drafting plugins distributed via one Claude Code marketplace.
+This plugin is part of the [wolfgang_rush plugin family](https://github.com/Wolfgangrush/wolfgang-rush-marketplace) — 13 Indian-court drafting plugins distributed via one Claude Code marketplace.
 
 **Via Claude Code (CLI) — recommended for the plugin family:**
 
@@ -39,7 +39,7 @@ This plugin is part of the [wolfgang_rush plugin family](https://github.com/Wolf
 /plugin install indian-tax-drafting@wolfgang-rush
 ```
 
-**Via Claude Desktop:** see the [Installation](#installation) section below for the `.zip` upload flow.
+**Via Claude Desktop / manual clone:** see the [Installation](#installation) section below.
 
 ---
 
@@ -74,11 +74,11 @@ This plugin lets an Indian advocate, sitting inside the Claude Desktop applicati
 
 The pipeline is six agents running in sequence:
 
-1. **Reader** — extracts direct-tax case-facts (assessee particulars, assessment year, financial year, AO designation, faceless centre, DIN of the order under appeal, date of order, date of service, additions or disallowances proposed or made, penalty proposed or imposed, demand under Section 156, TDS-default quantum, transfer-pricing adjustment quantum) from the case folder with a per-document audit log, and applies the **direct-tax privacy firewall** (every assessee name, every PAN, every Aadhaar reference, every TAN, every Assessing-Officer name, every DIN, every quantum figure substituted with structural placeholders before downstream AI processing; the placeholder → real-value mapping is stored locally on the user's machine only).
+1. **Reader** — extracts direct-tax case-facts (assessee particulars, assessment year, financial year, AO designation, faceless centre, DIN of the order under appeal, date of order, date of service, additions or disallowances proposed or made, penalty proposed or imposed, demand under Section 156, TDS-default quantum, transfer-pricing adjustment quantum) from the case folder with a per-document audit log, and optionally assigns `[Placeholder]` labels alongside a mapping table in `case-facts.md` as a drafting aid (not a privacy control — case documents are sent to the AI model).
 2. **Format** — loads the case-type skill template, reads the user's `case-config.md`, and pre-substitutes forum name / Form identifier / Rule reference / case-number prefix / filing-fee slab / statutory opening / limitation anchor into a `format-shell.md` ready for the Drafter.
 3. **Drafter** — writes the actual pleading. The statutory Form layout in the correct order, the Particulars block, the Statement of Facts (where applicable), the Grounds of Appeal numbered consecutively with the statutory anchor for each ground, the Relief Claimed / Prayer, the Verification, the Signature block, the Procedural endnotes, and the accompanying applications.
 4. **Verifier** — anti-hallucination firewall **plus** statutory-currency check (CrPC 1973 → BNSS 2023 transitions where Section 274 / 277 / 277A penal references arise; IEA 1872 → BSA 2023 transitions) **plus** Form-layout fidelity check (Form 35 follows Rule 45, Form 36 follows Rule 47, Form 10A follows Rule 17A) **plus** limitation computation (Section 249(2) for CIT(A) — 30 days; Section 253(3) for ITAT — 60 days; Section 260A(2) for High Court — 120 days; Section 144C(2) for DRP — 30 days from the date of receipt of draft assessment order) **plus** filing-fee scaling check against current notification **plus** Section 148A regime currency check (any Section 147 / 148 reference without the Section 148A flag is caught as legacy-pre-Finance-Act-2021) **plus** assessment-year vs financial-year discipline check **plus** PAN-format check **plus** DIN-presence check (every Income-tax order issued after 01-10-2019 carries a Document Identification Number under CBDT Circular No. 19/2019).
-5. **Refiner** — applies Verifier flags, polishes language to formal Indian tribunal / court register, enforces internal numbering and exhibit-cross-reference consistency, strips AI-style markers, and re-substitutes real assessee names, real PAN / Aadhaar / TAN, real DIN, and real financial figures into the final `.docx` (strictly on the user's local machine — the underlying AI never holds real values).
+5. **Refiner** — applies Verifier flags, polishes language to formal Indian tribunal / court register, enforces internal numbering and exhibit-cross-reference consistency, strips AI-style markers, and substitutes any remaining `[Placeholder]` labels from `case-facts.md` into `draft-v2.md` and `draft-v2.docx` (as an AI model pass, not an offline pass).
 6. **Overseer** — reads the polished draft with an opposing-counsel lens (Departmental Representative for an assessee appeal; assessee's counsel for a Department appeal; Senior Standing Counsel for a High Court Section 260A appeal). Flags weak grounds, missing statutory anchors, broken limitation, scope-creep in additional-evidence applications under Rule 46A, missing Section 270AA immunity election where the assessee is eligible, missing Section 144C(13) DRP-direction-binding argument, *Malabar Industrial* twin-condition deficiencies in a Section 263 reply, transitional-regime gaps in a Section 148A objection (*Ashish Agarwal* line), and Section 220(6) stay-pendente-lite gaps.
 
 The output is what an advocate would put before the appellate authority or the Tribunal or the Court for filing — **not a template. Not a checklist. A pleading** — ready for the advocate's review, professional verification, signature, filing fee, and electronic filing on the Income-tax e-filing portal or physical filing as the forum requires.
@@ -91,7 +91,7 @@ The plugin ships with ten case-type skills, each covering a distinct direct-tax 
 
 ### 1. `cit-appeals-form-35-draft`
 
-**Statutory authority:** Income-tax Act 1961 — Section 246A (orders appealable before the Commissioner of Income-tax (Appeals)) + Section 249 (form of appeal, limitation, fee scaled by total assessed income) + Section 250 (procedure in appeal) + Section 251 (powers of CIT(A)); Income-tax Rules 1962 — Rule 45 (Form 35 layout); Faceless Appeal Scheme 2021; Faceless Assessment Scheme 2020 read with Section 144B. **Use case:** assessee aggrieved by an Assessing Officer's assessment order under Section 143(3) / Section 144 / reassessment order under Section 147 read with Section 148A / penalty order under Section 270A or Section 271 / TDS-default order under Section 201 / other appealable order listed in Section 246A. **Output:** complete Form 35 appeal with the Rule 45 layout, the Particulars block (Name / Address / PAN / Assessment Year / AO designation / DIN of order under appeal / date of order / date of service / nature of order / amount of income assessed / total tax including surcharge and cess / amount of demand / Section under which assessed), the Statement of Facts (clause 8 of the Form), the Grounds of Appeal numbered consecutively (clause 9), the Relief Claimed (clause 10), the Verification, the filing-fee tender per the slab in Section 249(1) (verify against current notification), and the accompanying applications (stay of demand under Section 220(6), condonation of delay under Section 249(3) where applicable, additional grounds under Rule 46A where applicable).
+**Statutory authority:** Income-tax Act 1961 — Section 246A (orders appealable before the Commissioner of Income-tax (Appeals)) + Section 249 (form of appeal, limitation, fee scaled by total assessed income) + Section 250 (procedure in appeal) + Section 251 (powers of CIT(A)); Income-tax Rules 1962 — Rule 45 (Form 35 layout); Faceless Appeal Scheme 2021; Faceless Assessment Scheme 2020 read with Section 144B. **Use case:** assessee aggrieved by an Assessing Officer's assessment order under Section 143(3) / Section 144 / reassessment order under Section 147 read with Section 148A / penalty order under Section 270A or Section 271 / TDS-default order under Section 201 / other appealable order listed in Section 246A. **Output:** complete Form 35 appeal with the Rule 45 layout, the Particulars block (Name / Address / PAN / Assessment Year / AO designation / DIN of order under appeal / date of order / date of service / nature of order / amount of income assessed / total tax including surcharge and cess / amount of demand / Section under which assessed), the Statement of Facts (clause 8 of the Form), the Grounds of Appeal numbered consecutively (clause 9), the Relief Claimed (clause 10), the Verification, the filing-fee tender per the slab in Section 249(1) (verify against current notification), and the accompanying applications (stay of demand under Section 220(6), condonation of delay under Section 249(3) where applicable, additional evidence under Rule 46A where applicable).
 
 ### 2. `itat-appeal-form-36-draft`
 
@@ -107,7 +107,7 @@ The plugin ships with ten case-type skills, each covering a distinct direct-tax 
 
 ### 5. `section-148a-reopening-objection-draft`
 
-**Statutory authority:** Income-tax Act 1961 — Section 147 (income escaping assessment) + Section 148 (issue of notice for reassessment) + Section 148A (procedure before issue of notice — show-cause-and-hearing mandate introduced by the Finance Act 2021) + Section 149 (time limits for reassessment notice — three years and six years schemes) + Section 151 (sanction for issue of notice); read with the Supreme Court's direction in *Union of India v. Ashish Agarwal* (4 May 2022) on the transitional reassessment regime — pre-01-04-2021 reassessment notices issued under the unamended Section 148 were retrospectively converted to Section 148A(b) show-cause notices, with directions on the procedure to be followed thereafter; subsequent High Court litigation across Allahabad, Delhi, Bombay, Calcutta, Gujarat, Madras, and the Income-tax Appellate Tribunal lineage on the contours of *Ashish Agarwal*. **Use case:** assessee in receipt of a Section 148A(b) show-cause notice asking why a notice under Section 148 should not be issued — the assessee files a reply within the prescribed window (typically two weeks, extendable). **Output:** complete reply to the Section 148A(b) notice with the chronology of the original return, the original assessment (if any), the year-wise re-evaluation of "information suggesting income chargeable to tax has escaped assessment" within the meaning of Explanation 1 to Section 148, the response to each fact alleged by the Department, the legal grounds (no information that meets the Explanation-1 standard / change of opinion / barred by limitation / sanction-defect under Section 151 / *Ashish Agarwal* transitional-regime defect / reasons-recorded defect), the prayer that no notice under Section 148 be issued, the prayer for a personal hearing under Section 148A(b) proviso, and the Verification.
+**Statutory authority:** Income-tax Act 1961 — Section 147 (income escaping assessment) + Section 148 (issue of notice for reassessment) + Section 148A (procedure before issue of notice — show-cause-and-hearing mandate introduced by the Finance Act 2021, further amended by Finance (No. 2) Act 2024) + Section 149 (time limits for reassessment notice) + Section 151 (sanction for issue of notice); read with the Supreme Court's direction in *Union of India v. Ashish Agarwal* (4 May 2022) on the transitional reassessment regime — Section 148 notices issued between 01-04-2021 and 30-06-2021 under the unamended (pre-01-04-2021) Section 148 were retrospectively converted to Section 148A(b) show-cause notices, with directions on the procedure to be followed thereafter; subsequent High Court litigation across Allahabad, Delhi, Bombay, Calcutta, Gujarat, Madras, and the Income-tax Appellate Tribunal lineage on the contours of *Ashish Agarwal*. **Use case:** assessee in receipt of a Section 148A(b) show-cause notice asking why a notice under Section 148 should not be issued — the assessee files a reply within the prescribed window (typically two weeks, extendable). **Output:** complete reply to the Section 148A(b) notice with the chronology of the original return, the original assessment (if any), the year-wise re-evaluation of "information suggesting income chargeable to tax has escaped assessment" within the meaning of Explanation 1 to Section 148, the response to each fact alleged by the Department, the legal grounds (no information that meets the Explanation-1 standard / change of opinion / barred by limitation / sanction-defect under Section 151 / *Ashish Agarwal* transitional-regime defect / reasons-recorded defect), the prayer that no notice under Section 148 be issued, the prayer for a personal hearing under Section 148A(b) proviso, and the Verification.
 
 ### 6. `section-271-270a-penalty-reply-draft`
 
@@ -140,12 +140,12 @@ The plugin ships with ten case-type skills, each covering a distinct direct-tax 
 
 | Agent | What it reads | What it writes | Key direct-tax specialisation |
 |---|---|---|---|
-| **`reader`** | Every file in the case folder + the case-type skill's expected enclosure list | `case-facts.md` with per-document audit log + privacy-firewalled placeholder mapping in the header | Privacy firewall — substitutes assessee names + PAN + Aadhaar + TAN + AO names + DIN + financial figures + case-number references before downstream AI processing; mapping stored locally only |
-| **`format`** | `case-facts.md` + `case-config.md` + case-type SKILL.md + `_tax_drafting_base` | `format-shell.md` with forum / Form identifier / Rule reference / case-number prefix / filing-fee slab / statutory opening / limitation anchor pre-substituted | Resolves CIT(A) vs ITAT vs High Court Tax Bench vs PCIT / CIT vs DRP forum nomenclature for the Cause Title; resolves Form 35 vs Form 36 vs Form 10A layout for the body |
+| **`reader`** | Every file in the case folder + the case-type skill's expected enclosure list | `case-facts.md` + `case-facts.docx` with per-document audit log + optional `[Placeholder]` mapping header | Extracts facts and optionally assigns `[Placeholder]` labels as a drafting aid (not a privacy control — case documents are sent to the AI model) |
+| **`format`** | `case-facts.md` + `case-config.md` + case-type SKILL.md + `_tax_drafting_base` | `format-shell.md` + `format-shell.docx` with forum / Form identifier / Rule reference / case-number prefix / filing-fee slab / statutory opening / limitation anchor pre-substituted | Resolves CIT(A) vs ITAT vs High Court Tax Bench vs PCIT / CIT vs DRP forum nomenclature for the Cause Title; resolves Form 35 vs Form 36 vs Form 10A layout for the body |
 | **`drafter`** | `case-facts.md` + `format-shell.md` + case-type SKILL.md + `_tax_drafting_base` + law PDFs | `draft-v1.md` + `draft-v1.docx` | Writes the statutory Form layout, Particulars block, Statement of Facts where applicable, Grounds of Appeal numbered consecutively with statutory anchor for each ground, Relief Claimed, Verification, Signature block, Procedural endnotes, and accompanying applications |
-| **`verifier`** | `draft-v1.md` + `case-facts.md` + `case-config.md` + law PDFs | `verification-report.md` | Anti-hallucination + statutory-currency (Section 148A regime / Section 12AB regime / Section 270A regime / BNSS / BSA) + Form-layout fidelity (Form 35 / Rule 45, Form 36 / Rule 47, Form 10A / Rule 17A) + limitation map check + filing-fee scaling check + DIN-presence check + PAN-format check + assessment-year vs financial-year discipline check + faceless-vs-physical jurisdiction check |
-| **`refiner`** | `draft-v1.md` + `verification-report.md` + `case-config.md` + `case-facts.md` | `draft-v2.md` + `draft-v2.docx` | Polish to Indian tribunal / court formal register + internal numbering / cross-reference consistency + privacy-firewall reversal (real values re-substituted from local mapping into final `.docx`) |
-| **`overseer`** | `draft-v2.docx` + `case-facts.md` + `case-config.md` | `opposing-notes.md` + `final-draft.docx` | Opposing-counsel critique — weak grounds, missing statutory anchors, broken limitation, scope-creep under Rule 46A or Rule 29 ITAT Rules 1963, missing Section 270AA immunity election where eligible, missing Section 144C(13) binding-direction argument, *Malabar Industrial* twin-condition deficiencies in a Section 263 reply, *Ashish Agarwal* transitional-regime gaps in a Section 148A objection, Section 220(6) stay-pendente-lite gaps |
+| **`verifier`** | `draft-v1.md` + `case-facts.md` + `case-config.md` + law PDFs | `verification-report.md` + `verification-report.docx` | Anti-hallucination + statutory-currency (Section 148A regime / Section 12AB regime / Section 270A regime / BNSS / BSA) + Form-layout fidelity (Form 35 / Rule 45, Form 36 / Rule 47, Form 10A / Rule 17A) + limitation map check + filing-fee scaling check + DIN-presence check + PAN-format check + assessment-year vs financial-year discipline check + faceless-vs-physical jurisdiction check |
+| **`refiner`** | `draft-v1.md` + `verification-report.md` + `case-config.md` + `case-facts.md` | `draft-v2.md` + `draft-v2.docx` | Polish to Indian tribunal / court formal register + internal numbering / cross-reference consistency + resolves any remaining `[Placeholder]` labels from `case-facts.md` |
+| **`overseer`** | `draft-v2.docx` + `case-facts.md` + `case-config.md` | `opposing-notes.md` + `opposing-notes.docx` + `final-draft.md` + `final-draft.docx` | Opposing-counsel critique — weak grounds, missing statutory anchors, broken limitation, scope-creep under Rule 46A or Rule 29 ITAT Rules 1963, missing Section 270AA immunity election where eligible, missing Section 144C(13) binding-direction argument, *Malabar Industrial* twin-condition deficiencies in a Section 263 reply, *Ashish Agarwal* transitional-regime gaps in a Section 148A objection, Section 220(6) stay-pendente-lite gaps |
 
 ---
 
@@ -174,6 +174,13 @@ git clone https://github.com/Wolfgangrush/indian-tax-drafting.git indian-tax-dra
 ```
 
 Restart the Claude Desktop application. The plugin is auto-discovered on the next session start.
+
+### Prerequisites (`.docx` rendering)
+
+Generating paired `.docx` outputs via `pair_md_to_docx.sh` and `fix_docx_tables.py` requires:
+
+- **pandoc** (e.g. `brew install pandoc` on macOS, `sudo apt install pandoc` on Debian/Ubuntu, or the Windows installer from <https://pandoc.org>)
+- **Python 3** with **`python-docx`** (`pip install -r requirements.txt` or `pip install python-docx`)
 
 ### Anthropic Plugin Marketplace (when available)
 
@@ -206,18 +213,17 @@ Suppose you wish to draft a **CIT(Appeals) Form 35 appeal** under Section 246A a
 ~/Desktop/cases/
 └── cit-appeals-2026-AY-2024-25-section-68/
     ├── case-config.md         ← declares forum + AY + DIN + AO + order under appeal
-    ├── inputs/
-    │   ├── assessment-order-section-143-3.pdf
-    │   ├── show-cause-notice-pre-assessment.pdf
-    │   ├── reply-to-show-cause.pdf
-    │   ├── return-of-income.pdf
-    │   ├── computation-of-income.pdf
-    │   ├── audit-report-form-3cd.pdf
-    │   ├── ledger-extract-credits.pdf
-    │   ├── confirmation-from-creditors.pdf
-    │   ├── bank-statements.pdf
-    │   ├── demand-notice-section-156.pdf
-    │   └── form-26-authority-and-vakalatnama.pdf
+    ├── assessment-order-section-143-3.pdf
+    ├── show-cause-notice-pre-assessment.pdf
+    ├── reply-to-show-cause.pdf
+    ├── return-of-income.pdf
+    ├── computation-of-income.pdf
+    ├── audit-report-form-3cd.pdf
+    ├── ledger-extract-credits.pdf
+    ├── confirmation-from-creditors.pdf
+    ├── bank-statements.pdf
+    ├── demand-notice-section-156.pdf
+    ├── form-26-authority-and-vakalatnama.pdf
     └── laws/
         ├── income-tax-act-1961.pdf
         ├── income-tax-rules-1962.pdf
@@ -272,12 +278,12 @@ Open Claude Desktop, navigate to the case folder, and type:
 
 The pipeline runs:
 
-1. **Reader** reads every PDF in `inputs/`, builds `case-facts.md` with privacy-firewalled placeholder mapping, validates that all required statutes are in `laws/`.
+1. **Reader** reads every document in `<case-folder>/`, builds `case-facts.md` (with optional `[Placeholder]` labels as a drafting aid), validates that all required statutes are in `laws/`.
 2. **Format** loads the `cit-appeals-form-35-draft` skill, reads `case-config.md`, builds `format-shell.md` with the Rule 45 / Form 35 layout pre-rendered.
 3. **Drafter** writes `draft-v1.md` and `draft-v1.docx` — the Form 35, the Particulars block, the Statement of Facts on the Section 68 addition, the Grounds of Appeal numbered, the Relief Claimed, the Verification.
 4. **Verifier** reads `draft-v1.md` against `case-facts.md`, checks limitation under Section 249(2), checks filing-fee scaling under Section 249(1), checks DIN-presence, checks PAN-format, writes `verification-report.md`.
-5. **Refiner** applies the verification flags, polishes the prose, re-substitutes real values, writes `draft-v2.docx`.
-6. **Overseer** reads `draft-v2.docx` with a Departmental-Representative lens, writes `opposing-notes.md` and `final-draft.docx`.
+5. **Refiner** applies the verification flags, polishes the prose, resolves any remaining `[Placeholder]` labels, writes `draft-v2.md` and `draft-v2.docx`.
+6. **Overseer** reads `draft-v2.docx` with a Departmental-Representative lens, writes `opposing-notes.md`, `opposing-notes.docx`, `final-draft.md`, and `final-draft.docx`.
 
 The advocate now reviews `final-draft.docx` against `opposing-notes.md`, makes professional adjustments, applies the filing fee, signs the verification, and electronically files via the Income-tax e-filing portal (where Faceless Appeal Scheme 2021 applies) or physically files where the appeal lies before a physical-bench CIT(A).
 
@@ -295,8 +301,8 @@ Minimum fields:
 - `assessment_year` — in format YYYY-YY
 - `financial_year` — in format YYYY-YY
 - `order_under_appeal` — section + date of order + date of service + DIN + AO designation
-- `total_income_assessed` — the figure (placeholder until Refiner re-substitution)
-- `demand_under_section_156` — the figure (placeholder until Refiner re-substitution)
+- `total_income_assessed` — the figure (or drafting placeholder)
+- `demand_under_section_156` — the figure (or drafting placeholder)
 - `filing_fee_slab` — pointer to current notification
 - `limitation_anchor` — statute + days + date of service + date of filing + condonation-needed flag
 - `assessee` — name / PAN / Aadhaar-linked-PAN status / status (Individual / HUF / Firm / LLP / Company / AOP / Trust) / address / authorised signatory
@@ -328,15 +334,14 @@ The Verifier enforces several disciplines mandatory in Indian direct-tax practic
 
 ## Privacy firewall — extra discipline for direct-tax content
 
-Direct-tax pleadings contain some of the most sensitive material an advocate handles — KYC of the assessee, PAN, Aadhaar-linked-PAN status, TAN, complete financial figures (total income / income from each head / additions and disallowances / penalty quantum / demand under Section 156), DIN of the order under appeal, AO identity and designation, faceless-centre designation, audit-report references, transfer-pricing data, deductee particulars. Section 138 of the Income-tax Act 1961 protects taxpayer-specific information at the Department's end; the plugin's discipline mirrors this:
+Direct-tax pleadings contain some of the most sensitive material an advocate handles — KYC of the assessee, PAN, Aadhaar-linked-PAN status, TAN, complete financial figures (total income / income from each head / additions and disallowances / penalty quantum / demand under Section 156), DIN of the order under appeal, AO identity and designation, faceless-centre designation, audit-report references, transfer-pricing data, deductee particulars.
 
-1. **Reader** substitutes every assessee name, every PAN, every Aadhaar reference, every TAN, every Assessing-Officer name, every faceless-centre designation, every DIN, every quantum figure, and every authorised-signatory name with structural placeholders before downstream processing.
-2. The placeholder → real-value mapping is stored in the header of `case-facts.md` on the user's local machine **only**.
-3. **Format / Drafter / Verifier / Overseer** operate **only** on placeholder-substituted content. The underlying AI runtime never holds raw PANs or raw financial figures.
-4. **Refiner** re-substitutes real values into the final `.docx`, strictly on the user's machine.
-5. `.gitignore` excludes `case-facts.md` and `case-config.md` so they cannot be committed accidentally.
+**How data actually flows in this plugin:**
 
-The user can verify the firewall by inspecting `case-facts.md` after the Reader runs — every assessee name appears as `[Assessee-A]`, every PAN as `[PAN-Placeholder]`, every DIN as `[DIN-Placeholder]`, every quantum figure as `[Quantum-Placeholder]`. The mapping is in the header of the same file.
+1. Case documents you load into the pipeline (including `case-config.md` and `case-facts.md`) are sent to the AI model you use (Claude or Gemini), and the model sees real names, PAN/TAN/DIN numbers, and financial figures.
+2. The `[Placeholder]` labels (such as `[Assessee-A]`, `[PAN-Placeholder]`, `[DIN-Placeholder]`, `[Quantum-Placeholder]`) and mapping table in `case-facts.md` are a **drafting aid only, NOT a privacy control** — Reader, Format, Drafter, Verifier, Refiner, and Overseer all read `case-facts.md` and `case-config.md`.
+3. If client confidentiality requires masking identifiers, remove or mask them before loading documents into the case folder. The separate [pseudonymisation-gateway](https://github.com/Wolfgangrush/pseudonymisation-gateway) repository can be used by hand beforehand as an optional manual step.
+4. `.gitignore` excludes `case-facts.*`, `case-config.md`, `format-shell.*`, `verification-report.*`, `opposing-notes.*`, `final-draft.*`, and `*.docx` outputs (except the template `reference.docx`) so client-derived drafts are not committed accidentally.
 
 ---
 
@@ -348,7 +353,7 @@ The MIT licence is the most permissive widely-recognised open-source licence. An
 
 ## Sibling plugins
 
-This plugin is one in the **wolfgang_rush** family of Indian legal-drafting plugins. All thirteen siblings ship under the same six-agent pipeline (Reader → Format → Drafter → Verifier → Refiner → Overseer) and the family-of-plugins doctrine — each plugin narrowly scoped to one practice area / forum:
+This plugin is one in the **wolfgang_rush** family of Indian legal-drafting plugins. All twelve siblings (13 plugins in total) ship under the same six-agent pipeline (Reader → Format → Drafter → Verifier → Refiner → Overseer) and the family-of-plugins doctrine — each plugin narrowly scoped to one practice area / forum:
 
 | Plugin | GitHub repo | Scope |
 |---|---|---|
@@ -384,9 +389,10 @@ This plugin opens that door.
 
 ## Roadmap
 
-- [x] **v0.1.0-alpha (current)** — universal direct-tax pleading skeleton + 10 case-type skills + 6-agent pipeline + privacy firewall + Verifier disciplines + 0 bench-specific exemplars
-- [ ] **v0.1.x** — bug fixes, quality-gate iteration, language-register polish, formatting refinements driven by user feedback
-- [ ] **v0.x onward** — bench-specific Practice Direction calibration deepening per ITAT bench (Mumbai / Delhi / Chennai / Kolkata / Bangalore / Ahmedabad / Hyderabad / Pune / [bench city]) and per High Court Tax Bench, additional case-type skills (Section 154 rectification application / Section 220(6) stay application / Section 154 vs Section 263 election advisories / Section 273A waiver / Section 245C settlement application / Direct-Tax Vivad-se-Vishwas application where revived), and procedural-rule updates as CBDT notifications arrive
+- [x] **v0.1.0-alpha** — universal direct-tax pleading skeleton + 10 case-type skills + 6-agent pipeline + placeholder drafting aid + Verifier disciplines + 0 bench-specific exemplars
+- [x] **v0.2.0-alpha – v0.2.3-alpha (current)** — pre-customised `reference.docx` + `fix_docx_tables.py` table-width enforcement + pipeline optionality + explicit per-agent `.md` / `.docx` output pairing via `pair_md_to_docx.sh`
+- [ ] **v0.2.x** — bug fixes, quality-gate iteration, language-register polish, formatting refinements driven by user feedback
+- [ ] **v0.x onward** — bench-specific Practice Direction calibration deepening per ITAT bench (Mumbai / Delhi / Chennai / Kolkata / Bangalore / Ahmedabad / Hyderabad / Pune / Chandigarh) and per High Court Tax Bench, additional case-type skills (Section 154 rectification application / Section 220(6) stay application / Section 154 vs Section 263 election advisories / Section 273A waiver / Section 245C settlement application / Direct-Tax Vivad-se-Vishwas application where revived), and procedural-rule updates as CBDT notifications arrive
 - [ ] **v1.0.0** — stable release after community-validated formatting and field-testing
 
 Per-bench deep validation will arrive in the order advocates contribute. The plugin's case-config architecture means any advocate filing regularly before a given ITAT bench or High Court Tax Bench can deepen the calibration for that bench by opening an issue or pull request with their bench's idiom — no central roadmap is needed to enable that. The roadmap above is therefore intentionally open-ended.

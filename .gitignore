@@ -22,12 +22,20 @@ _private*/
 _internal*/
 
 # Drafts in progress (these belong in user's case folder, not the plugin)
+*.docx
+!skills/_tax_drafting_base/reference.docx
 draft-v*.docx
 draft-v*.md
 case-facts.md
-verification-report.md
-opposing-notes.md
+case-facts.docx
 format-shell.md
+format-shell.docx
+verification-report.md
+verification-report.docx
+opposing-notes.md
+opposing-notes.docx
+final-draft.md
+final-draft.docx
 case-config.md
 
 # Python

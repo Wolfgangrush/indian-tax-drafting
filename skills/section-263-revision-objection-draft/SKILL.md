@@ -1,7 +1,7 @@
 ---
 name: section-263-revision-objection-draft
 description: Draft an objection to a Section 263 revision show-cause notice issued by the Principal Commissioner / Commissioner of Income-tax proposing to revise an Assessing Officer's order on the ground that it is erroneous in so far as it is prejudicial to the interests of the revenue. For an assessee in receipt of a Section 263 show-cause notice. Encodes the Section 263 statutory framework, the Malabar Industrial Co. Ltd. v. CIT (2000) 243 ITR 83 twin-condition doctrine (erroneous AND prejudicial to revenue — both must be satisfied), the CIT v. Max India Ltd. (2007) 295 ITR 282 one-of-two-views doctrine, the CIT v. Greenworld Corporation (2009) 314 ITR 81 substitution-of-view discipline, the Explanation 2 to Section 263 (deemed-erroneous categories), and the limitation under Section 263(2). Auto-fires on "draft Section 263 objection", "draft revision objection PCIT", "draft Malabar Industrial reply", and similar trigger phrases.
-allowed-tools: Read, Write, Edit, Bash, Glob
+allowed-tools: Read, Write, Edit, Bash, Glob, Agent
 ---
 
 # Section 263 Revision Show-Cause Objection Draft Skill
@@ -88,4 +88,11 @@ No order of revision under Section 263 shall be made after the expiry of **two y
 
 ## Strategic note — reply vs writ vs ITAT appeal
 
-If the Section 263 order is adverse, the Assessee's appeal lies to the ITAT under Section 253(1)(b) [for orders of Commissioner] within 60 days. Writ relief against a vexatious Section 263 show-cause notice is rare and granted only where the notice is wholly without jurisdiction; the ordinary course is to engage on merits and, if adverse, to appeal.
+If the Section 263 order is adverse, the Assessee's appeal lies to the ITAT under Section 253(1)(c) [for orders of Principal Commissioner / Commissioner] within 60 days. Writ relief against a vexatious Section 263 show-cause notice is rare and granted only where the notice is wholly without jurisdiction; the ordinary course is to engage on merits and, if adverse, to appeal.
+
+## Pipeline orchestration
+
+Invoke the 6-agent pipeline using the `Agent` tool (reading canonical specs from `${CLAUDE_PLUGIN_ROOT}/agents/<name>/<name>.md` and shared rules from `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md`):
+
+1. **Required (default exit):** Stage 1 `reader` → Stage 2 `format` (passing this case-type skill) → Stage 3 `drafter` → `<case-folder>/draft-v1.md` + `draft-v1.docx`. If exiting after Stage 3, check `draft-v1.docx` for any unresolved `[Placeholder]` labels or `[CITATION NEEDED]` markers before filing.
+2. **Optional QC (when requested or high-stakes):** Stage 4 `verifier` → Stage 5 `refiner` → Stage 6 `overseer` → `opposing-notes.{md,docx}` + `final-draft.{md,docx}`.

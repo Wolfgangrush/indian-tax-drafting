@@ -1,7 +1,7 @@
 ---
 name: section-201-tds-default-reply-draft
 description: Draft a reply to a Section 201 / 201(1A) TDS-default show-cause notice issued by the Assessing Officer (TDS). For a deductor alleged to have failed to deduct tax at source under the Section 194 family of provisions OR to have deducted but failed to deposit, and thereby deemed to be assessee-in-default under Section 201. Encodes the Section 200 duty-to-deposit framework, the Section 201 deemed-default framework, the Section 201(1A) interest framework, the Section 194 family of TDS provisions (194A interest / 194C contractor / 194H commission / 194I rent / 194J professional fees / 194Q purchase of goods etc.), the proviso to Section 201(1) deductee-side-paid-tax defence, the Section 271C penalty-for-failure-to-deduct framework, the Section 273B reasonable-cause discipline, the GE India Technology and Vodafone line on Section 195 non-resident TDS, and the public-domain CBDT TDS Circulars. Auto-fires on "draft Section 201 TDS reply", "draft TDS default reply", "draft 201(1A) reply", and similar trigger phrases.
-allowed-tools: Read, Write, Edit, Bash, Glob
+allowed-tools: Read, Write, Edit, Bash, Glob, Agent
 ---
 
 # Section 201 / 201(1A) TDS Default Reply Draft Skill
@@ -28,7 +28,7 @@ ground_clauses:
   - "Section 195 / non-resident TDS defence (where applicable) — the payment to the non-resident is not chargeable to tax in India under Section 5 read with the relevant Double Taxation Avoidance Agreement. Per GE India Technology Centre Pvt. Ltd. v. CIT (2010) 327 ITR 456 (SC) and Vodafone International Holdings BV v. UoI (2012) 6 SCC 613, Section 195 obligation to withhold arises only on chargeable sums. Where the payment is not chargeable under the Act read with the DTAA, no Section 195 obligation arises and consequently no Section 201 default."
   - "Reasonable cause under Section 273B — the failure (if any) to deduct or to deposit was occasioned by reasonable cause within the meaning of Section 273B of the Income-tax Act 1961: [specify cause — bona fide interpretational doubt / sudden incapacitation / banking-system failure on the deposit-due date / dispute on chargeability with reliance on contemporaneous CA opinion / etc.]. Per the lineage on Section 273B, reasonable cause defeats Section 271C penalty."
   - "Interest computation error under Section 201(1A) — the interest computed in the show-cause notice is contrary to the formula under Section 201(1A): 1% per month for failure to deduct, 1.5% per month for failure to pay. The computation should run [from date of accrual / from date of payment due / etc.] and not [as computed by the AO]. The correct interest is ₹___."
-  - "Limitation bar — the proposed Section 201 proceedings are barred by limitation under Section 201(3) (where applicable — for resident-payee defaults, the present limitation is 7 years from the end of the FY in which payment was made / credit was given; for non-resident-payee defaults under Section 195, no statutory limitation but the principle of reasonable time per the General Insurance Council line)."
+  - "Limitation bar — the proposed Section 201 proceedings are barred by limitation under Section 201(3) (as amended by Finance (No. 2) Act 2024, w.e.f. 01-04-2025: 6 years from the end of the FY in which payment was made or credit was given, or 2 years from the end of the FY in which the correction statement was delivered under the proviso to Section 200(3), whichever is later — applicable across both resident and non-resident payees; for earlier proceedings governed by pre-01-04-2025 law, 7 years for resident payees and reasonable time for non-resident payees under Section 195)."
   - "Mechanical notice — the show-cause notice is mechanical, computer-generated, without independent application of mind by the AO-TDS, and proceeds on the basis of TDS-CPC-flagged mismatches that have been since reconciled by the Deductor in its quarterly TDS statements at Enclosure ____."
 relief_clauses:
   - "(a) That this Hon'ble Assessing Officer (TDS) / TDS-CPC may be pleased to drop the proposed proceedings under Section 201 / 201(1A) of the Income-tax Act 1961 for the FY ____;"
@@ -105,4 +105,11 @@ For Section 195 TDS on payments to non-residents, the obligation to withhold ari
 
 ## Limitation under Section 201(3)
 
-For resident-payee defaults, the current limitation is **7 years from the end of the FY** in which payment was made or credit was given. For non-resident-payee defaults under Section 195, no statutory limitation; the principle of reasonable time per the *General Insurance Council* line and other High Court precedent.
+Under Section 201(3) as amended by **Finance (No. 2) Act 2024** (effective 01-04-2025), no order under Section 201(1) deeming a person to be an assessee-in-default shall be passed after the expiry of **6 years from the end of the FY** in which payment is made or credit is given, or **2 years from the end of the FY** in which the correction statement is delivered under the proviso to Section 200(3), whichever is later — applicable across **both resident and non-resident payees**. (For proceedings governed by pre-01-04-2025 law, the statutory limit was 7 years for resident payees, while non-resident-payee defaults under Section 195 were governed by the principle of reasonable time per the *General Insurance Council* line.)
+
+## Pipeline orchestration
+
+Invoke the 6-agent pipeline using the `Agent` tool (reading canonical specs from `${CLAUDE_PLUGIN_ROOT}/agents/<name>/<name>.md` and shared rules from `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md`):
+
+1. **Required (default exit):** Stage 1 `reader` → Stage 2 `format` (passing this case-type skill) → Stage 3 `drafter` → `<case-folder>/draft-v1.md` + `draft-v1.docx`. If exiting after Stage 3, check `draft-v1.docx` for any unresolved `[Placeholder]` labels or `[CITATION NEEDED]` markers before filing.
+2. **Optional QC (when requested or high-stakes):** Stage 4 `verifier` → Stage 5 `refiner` → Stage 6 `overseer` → `opposing-notes.{md,docx}` + `final-draft.{md,docx}`.

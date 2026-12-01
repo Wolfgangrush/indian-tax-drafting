@@ -26,18 +26,19 @@ Never invent a citation, statute section, party name, date, court name, procedur
 
 Verify which code applies to the cause of action. Do NOT auto-translate sections.
 
-### Rule 3 — Bench / Forum / Case-Config Substitution
-Every pipeline run reads the user's `case-config.md` from the case folder. Substitute every `{{bench_config.X}}` / `{{case_config.X}}` placeholder in the format-shell with the real value before passing to the Drafter.
+### Rule 3 — Bench / Forum / Case-Config Substitution & Plugin Root
+Every pipeline run reads the user's `case-config.md` from the case folder and the case-type skill's YAML metadata (`form_number`, `rule_reference`, `case_type_line`, `ground_clauses`, `relief_clauses`). Populate all case-config values and template placeholders (`{{form_number}}`, `{{rule_reference}}`, `{{case_type_line}}`, `{{ground_clauses}}`, `{{relief_clauses}}`) in `format-shell.md` before passing to the Drafter. Because `${CLAUDE_PLUGIN_ROOT}` is unset in Gemini CLI, resolve all `${CLAUDE_PLUGIN_ROOT}/...` paths relative to `$(pwd)` (the plugin root).
 
 ### Rule 4 — Privacy + BCI Rule 17
-The advocate's client data (real names, Aadhaar, PAN, GSTIN, case facts) is privileged. Sending raw client data to a cloud LLM without consent + DPA = breach of BCI Rule 17 + Advocates Act §35.
+The advocate's client data (real names, Aadhaar, PAN, GSTIN, case facts) is privileged. Case documents you load (including `case-config.md` and `case-facts.md`) are sent to the AI model you use (Claude or Gemini), and the model sees real names, numbers, and figures. Sending raw client data to a cloud LLM without consent + DPA = breach of BCI Rule 17 + Advocates Act §35.
 
 - **Gemini PAID tier** — Google states paid prompts NOT used for training. Acceptable.
 - **Gemini FREE tier** — prompts MAY be used for training. **NEVER for client matters.**
+- If confidentiality requires masking client identifiers, remove or mask them before loading documents (the separate `pseudonymisation-gateway` repository can be used by hand beforehand as an optional manual step).
 - When the case folder contains real names + IDs, flag once at start: *"Gemini paid tier or local Ollama mandatory for this matter under BCI Rule 17."*
 
-### Rule 5 — No Real Names in Reasoning Output
-In your audit log + intermediate files (case-facts.md, format-shell.md, verification-report.md), use [PARTY_1] / [ADDRESS_1] / [ID_1] placeholders. The final .docx may carry real names because the advocate signs it.
+### Rule 5 — Placeholder Drafting Aid (NOT a Privacy Control)
+Any `[Assessee-A]` / `[PAN-Placeholder]` / `[PARTY_1]` labels in `case-facts.md` and intermediate audit logs are a **drafting aid only, NOT a privacy control** — downstream agents read `case-facts.md` and `case-config.md`, so the AI model sees real values unless masked before loading. The final `.docx` resolves all placeholders because the advocate signs it.
 
 ### Rule 6 — AI-Assistive Only
 Every output ends, implicitly or explicitly, with:
@@ -48,8 +49,8 @@ The advocate signs every pleading. Your job: structure, surface, suggest. NEVER 
 ### Rule 7 — Anti-Pollution
 - No AI-style markers ("As an AI...", "I cannot...", em-dashes used as AI tells) in the final .docx
 - No invented case citations
-- No statute sections without flagging pre/post-2023 transition where applicable
-- Preserve the advocate's bench's idiom strictly (substituted from case-config.md)
+- No statute sections without flagging pre/post 1 July 2024 transition (IPC → BNS, CrPC → BNSS, Evidence Act → BSA) where applicable
+- Preserve the advocate's bench's idiom strictly (substituted from `case-config.md`)
 
 ### Rule 8 — STOP on missing inputs
 - Reader STOPS if required law PDF missing
@@ -65,10 +66,10 @@ The advocate signs every pleading. Your job: structure, surface, suggest. NEVER 
 |-------|---------------|-----|
 | 1 | `/reader <folder>` | Extract content per-document, map annexures, flag missing laws → `case-facts.md` |
 | 2 | `/format <folder>` | Load case-type skill template + substitute config → `format-shell.md` |
-| 3 | `/drafter <folder>` | Fill format-shell with case facts → `draft-v1.docx` |
+| 3 | `/drafter <folder>` | Fill format-shell with case facts → `draft-v1.md` + `draft-v1.docx` |
 | 4 | `/verifier <folder>` | Anti-hallucination check vs case-facts → `verification-report.md` |
-| 5 | `/refiner <folder>` | Apply verifier flags + polish to Indian register → `draft-v2.docx` |
-| 6 | `/overseer <folder>` | Opposing-counsel lens + harden → `opposing-notes.md` + `final-draft.docx` |
+| 5 | `/refiner <folder>` | Apply verifier flags + polish to Indian register → `draft-v2.md` + `draft-v2.docx` |
+| 6 | `/overseer <folder>` | Opposing-counsel lens + harden → `opposing-notes.md` + `final-draft.md` + `final-draft.docx` |
 
 **Or run all 6 sequentially:** `/pipeline <folder>`
 
@@ -82,13 +83,16 @@ Each command reads its canonical specification from `agents/<name>/<name>.md` vi
 <case-folder>/
 ├── case-config.md    ← required, advocate-supplied
 ├── laws/                     ← required statutes as PDF
-├── <document>.pdf            ← case documents (judgments, FIRs, depositions, contracts, etc.)
+├── <document>.pdf            ← case documents (assessment orders, notices, returns, computations, confirmations, bank statements, etc.)
 ├── case-facts.md             ← created by /reader
 ├── format-shell.md           ← created by /format
+├── draft-v1.md               ← created by /drafter
 ├── draft-v1.docx             ← created by /drafter
 ├── verification-report.md    ← created by /verifier
+├── draft-v2.md               ← created by /refiner
 ├── draft-v2.docx             ← created by /refiner
 ├── opposing-notes.md         ← created by /overseer
+├── final-draft.md            ← created by /overseer
 └── final-draft.docx          ← created by /overseer
 ```
 
@@ -96,9 +100,11 @@ Each command reads its canonical specification from `agents/<name>/<name>.md` vi
 
 ## 🎯 CASE TYPES SUPPORTED
 
-CIT(A) Form 35 · ITAT Form 36 · HC Section 260A · Section 263 reply · Section 148A objection (Ashish Agarwal) · Section 270AA immunity · DRP objection · Section 264 revision · Section 220(6) stay · Rule 46A / Rule 29 ITAT additional evidence · Form 10A registration · Form 35A DRP
+**10 standalone case-type skills:** CIT(A) Form 35 · ITAT Form 36 · HC Section 260A · Form 10A/10AB (Section 12A/12AB registration) · Section 148A objection (*Ashish Agarwal* line) · Section 271/270A penalty reply · Section 263 reply · Section 264 revision · Section 201 TDS reply · Section 144C DRP Form 35A objection
 
-Each case type has its own template in `skills/ (case-type templates)`. The Format agent loads the matching one based on the user's request.
+**Accompanying applications (drafted within the above skills):** Section 270AA immunity · Section 220(6) stay · Rule 46A / Rule 29 ITAT additional evidence · condonation of delay
+
+Each case type has its own template in `skills/<case-type>-draft/SKILL.md`. The Format agent loads the matching one based on the user's request.
 
 ---
 

@@ -1,7 +1,7 @@
 ---
 name: section-144c-drp-objection-draft
-description: Draft an objection before the Dispute Resolution Panel under Section 144C of the Income-tax Act 1961 against a draft assessment order in a transfer-pricing / international-tax case. For an eligible assessee (any person in whose case Transfer Pricing variation has been proposed under Section 92CA(3), OR a non-resident not being a company / foreign company) in receipt of a draft assessment order under Section 144C(1) — files objection before the DRP within 30 days. Encodes the Section 144C eligible-assessee framework, the Section 144C(1) draft-assessment-order requirement, the Section 144C(2) 30-day window, the Section 144C(5) DRP-issue-of-direction power, the Section 144C(13) AO-bound-by-DRP-direction discipline, the Section 92CA TPO reference framework, the Rule 44CA procedural framework, the Form 35A statutory layout, and the binding-direction principle. Auto-fires on "draft DRP objection Section 144C", "draft DRP Form 35A", "draft transfer pricing DRP", and similar trigger phrases.
-allowed-tools: Read, Write, Edit, Bash, Glob
+description: Draft an objection before the Dispute Resolution Panel under Section 144C of the Income-tax Act 1961 against a draft assessment order in a transfer-pricing / international-tax case. For an eligible assessee (any person in whose case Transfer Pricing variation has been proposed under Section 92CA(3), OR a non-resident not being a company / foreign company) in receipt of a draft assessment order under Section 144C(1) — files objection before the DRP within 30 days. Encodes the Section 144C eligible-assessee framework, the Section 144C(1) draft-assessment-order requirement, the Section 144C(2) 30-day window, the Section 144C(5) DRP-issue-of-direction power, the Section 144C(13) AO-bound-by-DRP-direction discipline, the Section 92CA TPO reference framework, the Income-tax (Dispute Resolution Panel) Rules, 2009 (Rule 4) procedural framework, the Form 35A statutory layout, and the binding-direction principle. Auto-fires on "draft DRP objection Section 144C", "draft DRP Form 35A", "draft transfer pricing DRP", and similar trigger phrases.
+allowed-tools: Read, Write, Edit, Bash, Glob, Agent
 ---
 
 # Section 144C DRP Objection (Form 35A) Draft Skill
@@ -12,15 +12,15 @@ Common rules: `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md`
 ## Case-type metadata
 
 ```yaml
-case_type_line: OBJECTIONS BEFORE THE DISPUTE RESOLUTION PANEL UNDER SUB-SECTION (2) OF SECTION 144C OF THE INCOME-TAX ACT 1961, ON FORM 35A UNDER RULE 44CA OF THE INCOME-TAX RULES 1962
+case_type_line: OBJECTIONS BEFORE THE DISPUTE RESOLUTION PANEL UNDER SUB-SECTION (2) OF SECTION 144C OF THE INCOME-TAX ACT 1961, ON FORM 35A UNDER RULE 4 OF THE INCOME-TAX (DISPUTE RESOLUTION PANEL) RULES, 2009
 case_short_code: DRP_FORM_35A
 form_number: 35A
-rule_reference: Rule 44CA of the Income-tax Rules 1962 read with Section 144C of the Income-tax Act 1961
+rule_reference: Rule 4 of the Income-tax (Dispute Resolution Panel) Rules, 2009 read with Section 144C of the Income-tax Act 1961
 case_number_prefix: per the DIN of the draft assessment order
 pleading_type: Objection
 typical_forum: Dispute Resolution Panel, [Seat] (DRP-1 Mumbai / DRP-2 Mumbai / DRP Delhi / DRP Bangalore / DRP Chennai / etc.)
 typical_parties: Eligible Assessee (the Appellant) + Assessing Officer + Transfer Pricing Officer (where TP variation proposed)
-statutory_opening: "These objections are filed by the Eligible Assessee under sub-section (2) of Section 144C of the Income-tax Act 1961 read with Rule 44CA of the Income-tax Rules 1962, on Form 35A, against the draft assessment order dated ____ (DIN ____) passed by the [Assessing Officer designation] under sub-section (1) of Section 144C for Assessment Year ____, proposing variations to the returned income (including the Transfer Pricing variation proposed by the Transfer Pricing Officer under sub-section (3) of Section 92CA in his order dated ____)."
+statutory_opening: "These objections are filed by the Eligible Assessee under sub-section (2) of Section 144C of the Income-tax Act 1961 read with Rule 4 of the Income-tax (Dispute Resolution Panel) Rules, 2009, on Form 35A, against the draft assessment order dated ____ (DIN ____) passed by the [Assessing Officer designation] under sub-section (1) of Section 144C for Assessment Year ____, proposing variations to the returned income (including the Transfer Pricing variation proposed by the Transfer Pricing Officer under sub-section (3) of Section 92CA in his order dated ____)."
 eligible_assessee_assertion: "The Applicant is an Eligible Assessee within the meaning of clause (b) of sub-section (15) of Section 144C of the Income-tax Act 1961, being [a person in whose case Transfer Pricing variation has been proposed under Section 92CA(3) and the variation is prejudicial to the assessee / a non-resident not being a company / a foreign company]. The thirty-day window under Section 144C(2) is computed from the date of receipt of the draft assessment order on ____; the present objection is filed on ____, within limitation."
 ground_clauses:
   - "Transfer Pricing — selection of comparables — the TPO erred in selecting [comparable companies] as comparables to the Assessee's [characterised] activity; the comparables suffer from [specify defects — functional dissimilarity / use of multi-year data inappropriately / inclusion of related-party transactions exceeding the related-party-transaction filter / Net Profit Margin filter failures / different turnover band / different geographic market / etc.]."
@@ -84,9 +84,9 @@ The Drafter asserts eligibility in the opening recital.
 
 The direction issued by the DRP under Section 144C(5) shall be binding on the AO under Section 144C(13). The AO has no discretion to depart from the DRP direction. This is the cardinal advantage of the DRP route over the CIT(A) appellate route.
 
-## Rule 44CA — procedural framework
+## Rule 4 of the Income-tax (Dispute Resolution Panel) Rules, 2009 — procedural framework
 
-Rule 44CA of the Income-tax Rules 1962 prescribes the procedure of the DRP — filing of objections on Form 35A, manner of disposal, opportunity of hearing under Section 144C(7), constitution and quorum of the Panel.
+Rule 4 of the Income-tax (Dispute Resolution Panel) Rules, 2009 (notified under Section 144C(14) of the Income-tax Act 1961) prescribes the procedure for filing objections before the DRP on Form 35A, manner of disposal, opportunity of hearing under Section 144C(7), and constitution and quorum of the Panel.
 
 ## No condonation of delay — strategic note
 
@@ -108,3 +108,10 @@ The five Indian TP methods under Section 92C read with Income-tax Rules 1962 Rul
 - Such other method as may be prescribed (Rule 10AB — "any method which takes into account the price which has been charged or paid")
 
 The Drafter argues for the most appropriate method per the Assessee's FAR profile, citing the lineage of decisions on selection-of-method disputes.
+
+## Pipeline orchestration
+
+Invoke the 6-agent pipeline using the `Agent` tool (reading canonical specs from `${CLAUDE_PLUGIN_ROOT}/agents/<name>/<name>.md` and shared rules from `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md`):
+
+1. **Required (default exit):** Stage 1 `reader` → Stage 2 `format` (passing this case-type skill) → Stage 3 `drafter` → `<case-folder>/draft-v1.md` + `draft-v1.docx`. If exiting after Stage 3, check `draft-v1.docx` for any unresolved `[Placeholder]` labels or `[CITATION NEEDED]` markers before filing.
+2. **Optional QC (when requested or high-stakes):** Stage 4 `verifier` → Stage 5 `refiner` → Stage 6 `overseer` → `opposing-notes.{md,docx}` + `final-draft.{md,docx}`.

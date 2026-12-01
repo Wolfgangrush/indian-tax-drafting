@@ -40,9 +40,9 @@ indian-tax-drafting/
 
 ## Install — 4 steps
 
-### Step 1 — Install Gemini CLI (one-time, ~2 min)
+### Step 1 — Install Gemini CLI and `.docx` prerequisites (one-time, ~2 min)
 
-Requires Node.js 20+ ([download](https://nodejs.org/)).
+Requires Node.js 20+ ([download](https://nodejs.org/)), **pandoc** (`brew install pandoc` / `sudo apt install pandoc`), and **Python 3** with **`python-docx`** (`pip install -r requirements.txt` or `pip install python-docx`).
 
 ```bash
 npm install -g @google/gemini-cli
@@ -86,10 +86,10 @@ Gemini auto-loads `GEMINI.md` + all 7 slash commands in `.gemini/commands/`.
 |---|---|---|
 | `/reader <case-folder>` | 1 | Extract content per-document, map annexures, flag missing laws → `case-facts.md` |
 | `/format <case-folder>` | 2 | Load template + substitute config → `format-shell.md` |
-| `/drafter <case-folder>` | 3 | Fill format-shell with case facts → `draft-v1.docx` |
+| `/drafter <case-folder>` | 3 | Fill format-shell with case facts → `draft-v1.md` + `draft-v1.docx` |
 | `/verifier <case-folder>` | 4 | Anti-hallucination check vs case-facts → `verification-report.md` |
-| `/refiner <case-folder>` | 5 | Apply verifier flags + polish → `draft-v2.docx` |
-| `/overseer <case-folder>` | 6 | Opposing-counsel lens + harden → `opposing-notes.md` + `final-draft.docx` |
+| `/refiner <case-folder>` | 5 | Apply verifier flags + polish → `draft-v2.md` + `draft-v2.docx` |
+| `/overseer <case-folder>` | 6 | Opposing-counsel lens + harden → `opposing-notes.md` + `final-draft.md` + `final-draft.docx` |
 | `/pipeline <case-folder>` | — | Run all 6 in sequence |
 
 ### First run (smoke test)
@@ -107,11 +107,12 @@ Should produce `<case-folder>/case-facts.md` with annexure mapping + missing-law
 | What you are running | Where your data goes |
 |---|---|
 | The pipeline TOMLs + agent specs + your case folder | **Your laptop only.** Plain files on disk. |
-| **What Gemini sees** (case documents you let it read · your prompts) | **Google's Gemini servers.** Paid tier: NOT used for training. Free tier: MAY be used for training. |
+| **What Gemini sees** (case documents you let it read · your prompts) | **Google's Gemini servers.** The model sees real names, numbers, and figures in any files you load (`[Placeholder]` labels in `case-facts.md` are a drafting aid, NOT a privacy control). Paid tier: NOT used for training. Free tier: MAY be used for training. |
 
 **Decision rule for client data:**
 
-- ✅ **Local Ollama** (use the bundled `ailawfirm-india` CLI with `"ai_provider": "ollama"`) → real client matters under BCI Rule 17
+- ✅ **Local / offline LLM (e.g. Ollama via a separate local client)** → real client matters under BCI Rule 17 (note: no Ollama runner or `ailawfirm-india` CLI is bundled in this repository)
+- ✅ **Manual pre-masking** → remove or mask client identifiers before loading documents if confidentiality requires it (the separate `pseudonymisation-gateway` repository can be used by hand beforehand as an optional manual step)
 - ✅ **Gemini paid tier** → drafting templates, study, mock matters, public-record matters with client consent
 - ❌ **Gemini free tier** → never for any client work
 - ❌ **Any cloud LLM** for client data without client consent + DPA → breach of BCI Rule 17 + Advocates Act §35
@@ -122,8 +123,11 @@ Should produce `<case-folder>/case-facts.md` with annexure mapping + missing-law
 
 **Forum:** CIT(A) / ITAT / High Court Tax Bench / PCIT / CIT / DRP — per forum
 
-**Case types covered:**
-CIT(A) Form 35 · ITAT Form 36 · HC Section 260A · Section 263 reply · Section 148A objection (Ashish Agarwal) · Section 270AA immunity · DRP objection · Section 264 revision · Section 220(6) stay · Rule 46A / Rule 29 ITAT additional evidence · Form 10A registration · Form 35A DRP
+**Case types covered (10 skills):**
+CIT(A) Form 35 · ITAT Form 36 · HC Section 260A · Form 10A/10AB (Section 12A/12AB registration) · Section 148A objection (*Ashish Agarwal* line) · Section 271/270A penalty reply · Section 263 reply · Section 264 revision · Section 201 TDS reply · Section 144C DRP Form 35A objection
+
+**Accompanying applications (drafted within the above skills):**
+Section 270AA immunity · Section 220(6) stay · Rule 46A / Rule 29 ITAT additional evidence · condonation of delay
 
 ---
 
@@ -157,7 +161,7 @@ Check at [Google AI Studio billing](https://aistudio.google.com/app/billing). If
 | Aspect | `.claude-plugin/` | `.gemini/` |
 |---|---|---|
 | File format | Markdown with YAML frontmatter | TOML |
-| Context file | `CLAUDE.md` | `GEMINI.md` |
+| Context file | `skills/_drafting_common/SKILL.md` (referenced by skills) | `GEMINI.md` |
 | Agent invocation | Via Claude's Agent tool | Via slash command |
 | Argument passing | Claude's prompt body | `{{args}}` substitution |
 | Discovery | Claude reads `.claude-plugin/` | Gemini reads `.gemini/` |

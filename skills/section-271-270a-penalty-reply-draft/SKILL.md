@@ -1,7 +1,7 @@
 ---
 name: section-271-270a-penalty-reply-draft
 description: Draft a reply to a penalty show-cause notice under Section 270A (under-reporting and misreporting of income — applies AY 2017-18 onwards) or Section 271(1)(c) (legacy concealment / inaccurate particulars — applies AYs up to and including 2016-17). For an assessee in receipt of a penalty show-cause notice under Section 274 read with Section 270A or Section 271(1)(c). Encodes the Section 270A two-tier framework (under-reporting at 50% of tax / misreporting at 200% of tax), the Section 270AA immunity election regime, the Section 271(1)(c) Explanation 1 burden-shift framework, the Section 274 opportunity-of-hearing discipline, the Section 275 limitation-for-penalty-order framework, the Reliance Petroproducts incorrect-claim doctrine, the T. Ashok Pai strict-construction-of-penal-provisions doctrine, the Samson Perinchery limb-specification discipline, and the Faceless Penalty Scheme 2021. Auto-fires on "draft Section 270A penalty reply", "draft penalty reply Section 271(1)(c)", "draft Section 274 reply", and similar trigger phrases.
-allowed-tools: Read, Write, Edit, Bash, Glob
+allowed-tools: Read, Write, Edit, Bash, Glob, Agent
 ---
 
 # Section 270A / Section 271(1)(c) Penalty Reply Draft Skill
@@ -26,7 +26,7 @@ ground_clauses:
   - "Two-views-possible doctrine — the issue on which the addition was made is debatable, with two views legally tenable. Per the Supreme Court in CIT v. Reliance Petroproducts Pvt. Ltd. (2010) 322 ITR 158, a mere disallowance / addition does not amount to under-reporting / inaccurate particulars; the Assessee's claim was bona fide and the rejection thereof does not justify penalty."
   - "Bona fide explanation — the Assessee's explanation in respect of the addition is bona fide and is substantiated by material on record (refer reply to show-cause filed before the AO at Enclosure ____). The Explanation 1 burden-shift under Section 271(1)(c) has been adequately discharged; Section 270A(6)(a) bona-fide-and-substantiated-explanation safe-harbour applies."
   - "Limb-specification defect (Section 271(1)(c) only) — the show-cause notice does not specify under which limb (concealment of income OR furnishing of inaccurate particulars of income) the penalty is proposed. Per CIT v. Samson Perinchery (Bombay HC, 2017) and the lineage thereafter, a vague show-cause notice not specifying the limb vitiates the penalty proceedings."
-  - "Section 270A safe-harbour exclusion (Section 270A only) — the under-reporting falls within one or more of the exclusions in Section 270A(6) — bona-fide explanation / estimate-of-income difference within 10% / additional income on revised return / TP adjustment in good-faith reliance on a documented study / addition on account of advance pricing agreement application / amount of disallowance on which transfer-pricing adjustment is based already declared in good faith."
+  - "Section 270A safe-harbour exclusion (Section 270A only) — the under-reporting falls within one or more of the exclusions in Section 270A(6)(a)–(e) — bona-fide and substantiated explanation with full disclosure of material facts (6)(a) / estimate where accounts are correct and complete (6)(b) / assessee's own lower estimate with full disclosure of material facts (6)(c) / TP adjustment in conformity with TPO arm's-length price where Section 92D records maintained and transaction declared (6)(d) / undisclosed income referred to in Section 271AAB (6)(e)."
   - "Misreporting allegation unsustained (Section 270A only) — the Department has not established any of the six grounds for misreporting under Section 270A(9): (a) misrepresentation or suppression of facts; (b) failure to record investments in the books of account; (c) claim of expenditure not substantiated by evidence; (d) recording of false entry in books of account; (e) failure to record any receipt in books of account having a bearing on total income; (f) failure to report any international transaction or specified domestic transaction. Without establishing one of the six grounds, the 200% misreporting penalty is unavailable."
   - "Section 270AA immunity election (where eligible) — the Assessee has paid the tax and interest demanded under Section 156 and has filed Form 68 within one month from the end of the month in which the assessment order was received, electing immunity from penalty under Section 270AA. The conditions in Section 270AA(1) — (3) are satisfied: (a) no appeal is pending against the assessment order; (b) the case is not one of misreporting; (c) the tax and interest have been paid. The Assessing Officer is required to grant immunity under Section 270AA(4) within one month from the end of the month in which the immunity application is received."
   - "Limitation bar under Section 275 — the proposed penalty proceedings are barred by limitation under Section 275 of the Income-tax Act 1961: the period of six months from the end of the month in which the order of CIT(A) / ITAT was received OR the financial year in which the assessment proceedings were completed (whichever is later) has expired."
@@ -68,14 +68,12 @@ Six grounds for misreporting (Section 270A(9)):
 
 ## Section 270A(6) safe-harbour exclusions
 
-The amount of under-reported income shall NOT include amounts:
-(a) on account of which a bona fide explanation has been offered and substantiated
-(b) determined on the basis of an estimate where accounts are correct but accuracy is rejected
-(c) on account of an estimate of income where the assessee had disclosed all material facts but the AO has made a different estimate (≤ 10% difference exclusion)
-(d) representing addition on account of TP adjustment where transactions are at arm's length supported by Form 3CEB study
-(e) representing income recorded in books but treated by AO as falling under a different head
-(f) on which tax has been paid under Section 115JB / 115JC and the assessee is a domestic company under MAT
-(g) representing addition based on a different estimate without misreporting
+Under Section 270A(6)(a)–(e) of the Income-tax Act 1961, the amount of under-reported income shall NOT include:
+(a) the amount of income in respect of which the assessee offers an explanation and the authority is satisfied that the explanation is bona fide and the assessee has disclosed all the material facts to substantiate the explanation offered
+(b) the amount of under-reported income determined on the basis of an estimate, if the accounts are correct and complete to the satisfaction of the authority but the method employed is such that the income cannot properly be deduced therefrom
+(c) the amount of under-reported income determined on the basis of an estimate, if the assessee has, on his own, estimated a lower amount of addition or disallowance on the same issue, has included such amount in the computation of his income, and has disclosed all the facts material to the addition or disallowance
+(d) the amount of under-reported income represented by any addition made in conformity with the arm's length price determined by the Transfer Pricing Officer, where the assessee had maintained information and documents as prescribed under Section 92D, had declared the international transaction under Chapter X, and had disclosed all the material facts relating to the transaction
+(e) the amount of undisclosed income referred to in Section 271AAB
 
 ## Section 270AA — immunity election
 
@@ -100,3 +98,10 @@ For AYs up to and including 2016-17, Section 271(1)(c) governs:
 ## Faceless Penalty Scheme 2021
 
 Penalty proceedings under Section 270A / 271 / 271AAB are conducted faceless under the Faceless Penalty Scheme 2021 notified under Section 274(2A), except where excluded. The Drafter resolves the faceless / physical disposition from `case-config.md`.
+
+## Pipeline orchestration
+
+Invoke the 6-agent pipeline using the `Agent` tool (reading canonical specs from `${CLAUDE_PLUGIN_ROOT}/agents/<name>/<name>.md` and shared rules from `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md`):
+
+1. **Required (default exit):** Stage 1 `reader` → Stage 2 `format` (passing this case-type skill) → Stage 3 `drafter` → `<case-folder>/draft-v1.md` + `draft-v1.docx`. If exiting after Stage 3, check `draft-v1.docx` for any unresolved `[Placeholder]` labels or `[CITATION NEEDED]` markers before filing.
+2. **Optional QC (when requested or high-stakes):** Stage 4 `verifier` → Stage 5 `refiner` → Stage 6 `overseer` → `opposing-notes.{md,docx}` + `final-draft.{md,docx}`.

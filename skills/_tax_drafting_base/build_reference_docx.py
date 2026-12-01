@@ -1,23 +1,20 @@
-"""Build a filing-grade Bombay-HC reference.docx with locked Word styles.
+"""Build a filing-grade direct-tax reference.docx with locked Word styles.
 
-Matches the structural conventions of the actual filed Second Appeal pleading
-(a representative party v. State of Maharashtra, Bombay HC,
-2026) used as the filing-grade reference:
+Matches the structural conventions for Indian direct-tax appellate pleadings
+(Form 35 / Form 36 / Section 260A / DRP Form 35A / open-form replies):
 
 - Body (Normal): TNR 14pt, 1.5 line spacing, justified, 0.5cm first-line indent
-- Heading 1 (court header / case-number / cover-page anchors): TNR 14pt bold
-  centered, NOT underlined (court header convention)
-- Heading 2 (spaced section headers — F A C T S / G R O U N D S / P R A Y E R /
-  I N D E X / S Y N O P S I S / L I S T   O F   A N N E X U R E S): TNR 14pt
+- Heading 1 (forum / Form header / case-number / cover-page anchors): TNR 14pt
+  bold centered, NOT underlined
+- Heading 2 (spaced section headers — P A R T I C U L A R S /
+  S T A T E M E N T   O F   F A C T S / G R O U N D S   O F   A P P E A L /
+  R E L I E F   C L A I M E D / L I S T   O F   E N C L O S U R E S): TNR 14pt
   bold + UNDERLINED + centered + letter-spacing
-- Heading 3 (unspaced section headers — SUBSTANTIAL QUESTIONS OF LAW /
-  ACTS & RULES / CITATIONS / MOST RESPECTFULLY SHEWETH): TNR 14pt bold +
-  UNDERLINED + left or centered (per Drafter choice)
-- Title style: TNR 14pt bold centered (for statutory opening line like
-  SECOND APPEAL UNDER SECTION 100 CPC — bold + UNDERLINED)
+- Heading 3 (ground sub-headers & accompanying application titles — Ground 1,
+  Stay of Demand, etc.): TNR 14pt bold + left-aligned
+- Title style: TNR 14pt bold centered (for statutory opening line)
 - Tables: tblLayout=fixed; first-row bold centered; explicit cell margins
-- Page numbers: centered at TOP of page (Bombay HC convention per the
-  filed pleading — pages numbered at top center, not bottom)
+- Page numbers: centered at TOP of page (pages numbered at top center, not bottom)
 
 NOTE: Even with tblLayout=fixed locked, pandoc's pipe-table column widths are
 not reliably honoured. The Drafter MUST run the post-pandoc `fix_docx_tables.py`
@@ -29,7 +26,6 @@ from pathlib import Path
 from docx import Document
 from docx.shared import Pt, Cm, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_LINE_SPACING
-from docx.enum.table import WD_ALIGN_VERTICAL
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
 
@@ -140,12 +136,11 @@ def main():
                outline_level=1)
     h2.paragraph_format.first_line_indent = Cm(0)
 
-    # Heading 3: unspaced section headers — SUBSTANTIAL QUESTIONS OF LAW,
-    # ACTS & RULES, CITATIONS, MOST RESPECTFULLY SHEWETH, statutory openings
-    # Bold + UNDERLINED + centered (Drafter can override alignment via inline style)
+    # Heading 3: ground sub-headers & accompanying application titles
+    # Bold + left-aligned
     h3 = doc.styles["Heading 3"]
     lock_style(h3, font="Times New Roman", size_pt=14, bold=True,
-               underline=True, align=WD_ALIGN_PARAGRAPH.CENTER,
+               underline=False, align=WD_ALIGN_PARAGRAPH.LEFT,
                line_spacing=1.5, color="000000",
                space_before_pt=12, space_after_pt=6, keep_with_next=True,
                outline_level=2)
@@ -205,15 +200,15 @@ def main():
     run.font.size = Pt(12)
 
     # Demo content for visual check + style anchor — pandoc replaces with draft
-    doc.add_paragraph("IN THE HIGH COURT OF JUDICATURE AT BOMBAY BENCH AT [BENCH CITY].",
+    doc.add_paragraph("IN THE INCOME-TAX APPELLATE TRIBUNAL, BENCH 'A', MUMBAI",
                       style="Heading 1")
-    doc.add_paragraph("WRIT PETITION NO. _______ OF 2026", style="Heading 1")
-    p = doc.add_paragraph("Style template — pandoc replaces this body. Normal style: TNR 14pt 1.5 spacing justified 0.5cm first-line indent.")
-    doc.add_paragraph("F A C T S", style="Heading 2")
-    doc.add_paragraph("Body inside F A C T S section.")
-    doc.add_paragraph("ACTS & RULES", style="Heading 3")
-    doc.add_paragraph("Indian Evidence Act 1872 / Civil Procedure Code 1908")
-    doc.add_paragraph("MOST RESPECTFULLY SHEWETH:", style="Heading 4")
+    doc.add_paragraph("I.T.A. NO. _______ OF 2026", style="Heading 1")
+    doc.add_paragraph("Style template — pandoc replaces this body. Normal style: TNR 14pt 1.5 spacing justified 0.5cm first-line indent.")
+    doc.add_paragraph("S T A T E M E N T   O F   F A C T S", style="Heading 2")
+    doc.add_paragraph("Body inside S T A T E M E N T   O F   F A C T S section.")
+    doc.add_paragraph("Ground 1 — Addition under Section 68", style="Heading 3")
+    doc.add_paragraph("Income-tax Act 1961 / Income-tax Rules 1962")
+    doc.add_paragraph("MOST RESPECTFULLY SUBMITTED:", style="Heading 4")
     doc.add_paragraph("Body following Heading 4.")
 
     doc.save(str(OUT_PATH))

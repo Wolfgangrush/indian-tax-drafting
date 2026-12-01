@@ -1,7 +1,7 @@
 ---
 name: cit-appeals-form-35-draft
 description: Draft an appeal before the Commissioner of Income-tax (Appeals) on Form 35 under Rule 45 of the Income-tax Rules 1962. For an assessee aggrieved by an Assessing Officer's assessment order under Section 143(3) / Section 144 / reassessment order under Section 147 read with Section 148A / penalty order under Section 270A or Section 271 / TDS-default order under Section 201 / any other appealable order listed in Section 246A. Encodes the Section 246A appealable-orders catalogue, the Section 249 form-of-appeal-limitation-and-fee scheme, the Section 250 procedure-in-appeal framework, the Section 251 powers of CIT(A), and the Faceless Appeal Scheme 2021 read with Section 250(6B). Auto-fires on "draft Form 35 CIT(A) appeal", "draft CIT(A) appeal", "draft income-tax appeal", "draft Section 246A appeal", and similar trigger phrases.
-allowed-tools: Read, Write, Edit, Bash, Glob
+allowed-tools: Read, Write, Edit, Bash, Glob, Agent
 ---
 
 # CIT(Appeals) Form 35 Appeal Draft Skill
@@ -83,3 +83,10 @@ Grounds are numbered consecutively (Ground 1, Ground 2, ...) NOT bulleted. Each 
 - Concludes with the prayer corresponding to the ground (delete / set aside / cancel / quash)
 
 Standard concluding grounds always included.
+
+## Pipeline orchestration
+
+Invoke the 6-agent pipeline using the `Agent` tool (reading canonical specs from `${CLAUDE_PLUGIN_ROOT}/agents/<name>/<name>.md` and shared rules from `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md`):
+
+1. **Required (default exit):** Stage 1 `reader` → Stage 2 `format` (passing this case-type skill) → Stage 3 `drafter` → `<case-folder>/draft-v1.md` + `draft-v1.docx`. If exiting after Stage 3, check `draft-v1.docx` for any unresolved `[Placeholder]` labels or `[CITATION NEEDED]` markers before filing.
+2. **Optional QC (when requested or high-stakes):** Stage 4 `verifier` → Stage 5 `refiner` → Stage 6 `overseer` → `opposing-notes.{md,docx}` + `final-draft.{md,docx}`.
